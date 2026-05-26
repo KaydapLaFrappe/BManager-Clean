@@ -1,172 +1,200 @@
 {% extends 'base_front.html.twig' %}
 
-{% block title %}Détails du projet{% endblock %}
+{% block title %}{{ project.projectName }} — BManager{% endblock %}
 
 {% block body %}
 
 {% if project.users.contains(app.user) %}
 
-<div class="container mt-5">
+<style>
+    .kanban-board {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1rem;
+    }
+    .kanban-col {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        padding: 0.85rem;
+    }
+    .kanban-col-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--border);
+    }
+    .kanban-col-title.col-en-cours   { border-color: #3b82f6; color: #1d4ed8; }
+    .kanban-col-title.col-terminee   { border-color: #22c55e; color: #15803d; }
+    .kanban-col-title.col-en-retard  { border-color: #ef4444; color: #b91c1c; }
+    .kanban-col-title.col-en-attente { border-color: #eab308; color: #a16207; }
+    .kanban-task {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.65rem 0.75rem;
+        margin-bottom: 0.5rem;
+        cursor: grab;
+        transition: box-shadow 0.15s;
+    }
+    .kanban-task:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .kanban-task:active { cursor: grabbing; }
+    .kanban-task-title { font-size: 0.84rem; font-weight: 600; color: var(--text); text-decoration: none; }
+    .kanban-task-title:hover { color: var(--accent); }
+    .kanban-task-date { font-size: 0.74rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .drag-ghost { opacity: 0.4; }
 
-    <!-- Header avec titre et actions -->
-    <div class="d-flex align-items-center justify-content-between mb-4">
-        <h1 class="h4 m-0 page-title">
-            <i class="fa-solid fa-folder-open me-2"></i>
-            Détails du projet
+    .member-avatar {
+        width: 36px; height: 36px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #fff;
+        margin-left: -6px;
+    }
+    .member-avatar:first-child { margin-left: 0; }
+</style>
+
+<!-- Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title">
+            <i class="bi bi-folder2-open me-2" style="color:var(--accent);"></i>
+            {{ project.projectName }}
         </h1>
-
-        <div class="d-flex gap-2">
-            <a href="{{ path('front_project_index') }}" class="btn btn-sm btn-glass-project">
-                <i class="fa-solid fa-arrow-left"></i> Retour
-            </a>
-
-            <a href="{{ path('front_project_edit', {'id': project.id}) }}" class="btn btn-sm btn-glass-project">
-                <i class="fa-solid fa-pencil"></i> Modifier
-            </a>
-
-            {{ include('front/project/_delete_form.html.twig') }}
-        </div>
-    </div>
-
-    <!-- Carte du projet -->
-    <div class="project-card">
-        <div class="card-header">
-            <h5 class="project-title">{{ project.projectName }}</h5>
-            <span class="project-date">
-                <i class="fa-regular fa-calendar"></i>
-                {{ project.projectCreatedAt ? project.projectCreatedAt|date('d/m/Y') : '' }}
-            </span>
-        </div>
-
-        <p class="project-desc">
-            <i class="fa-solid fa-align-left me-2"></i>
-            {{ project.projectDesc }}
+        <p class="bm-page-subtitle">
+            Créé le {{ project.projectCreatedAt ? project.projectCreatedAt|date('d/m/Y') : '—' }}
+            &mdash; {{ project.users|length }} membre{{ project.users|length > 1 ? 's' : '' }}
         </p>
-
-        <div class="project-tasks">
-            <div class="tasks-header">
-                <i class="fa-solid fa-list-check me-2"></i>
-                <strong>Tableau des tâches</strong>
-            </div>
-
-            <div class="kanban-board">
-
-                {% for status in ['En cours', 'Terminee', 'En attente', 'En retard'] %}
-                    {% set statusClass = '' %}
-                    {% set statusKey = status|lower %}
-                    {% if 'cours' in statusKey %}
-                        {% set statusClass = 'status-en-cours' %}
-                    {% elseif 'termine' in statusKey %}
-                        {% set statusClass = 'status-termine' %}
-                    {% elseif 'retard' in statusKey %}
-                        {% set statusClass = 'status-retard' %}
-                    {% elseif 'attente' in statusKey %}
-                        {% set statusClass = 'status-en-attente' %}
-                    {% endif %}
-
-                    <div class="kanban-column" data-status="{{ status }}">
-                        <div class="kanban-title {{ statusClass }}">
-                            {{ status }}
-                        </div>
-
-                        <div class="tasks-list">
-                            {% set tasks = [] %}
-                            {% for task in project.getTasks() %}
-                                {% if task.getTaskStatus() and task.getTaskStatus().statusName == status %}
-                                    {% set tasks = tasks|merge([task]) %}
-                                {% endif %}
-                            {% endfor %}
-
-                            {% if tasks is not empty %}
-                                {% for task in tasks %}
-                                    <div class="task-card" data-task-id="{{ task.id }}">
-                                        <div class="task-header drag-handle" title="Glisser pour déplacer">
-                                            <a href="{{ path('front_tasks_show', {'id': task.id}) }}" class="task-title-link">
-                                                <strong class="task-title">{{ task.taskTitle }}</strong>
-                                            </a>
-                                            {% if task.taskDueDate %}
-                                                <span class="task-date">
-                                                    <i class="fa-regular fa-clock"></i>
-                                                    {{ task.taskDueDate|date('d/m/Y') }}
-                                                </span>
-                                            {% endif %}
-                                        </div>
-
-                                        {% if task.getTaskPriority() %}
-                                            {% set priorityName = task.getTaskPriority().getPriorityName() %}
-                                            {% set priorityMap = {
-                                                'Tres faible': 'tres-faible',
-                                                'Faible': 'faible',
-                                                'Modere': 'modere',
-                                                'Eleve': 'eleve',
-                                                'Tres eleve': 'tres-eleve'
-                                            } %}
-                                            {% set priorityClass = priorityMap[priorityName]|default('') %}
-                                            <span class="priority-badge {{ priorityClass ? 'priority-' ~ priorityClass : '' }}">
-                                                {{ priorityName }}
-                                            </span>
-                                        {% endif %}
-                                    </div>
-                                {% endfor %}
-                            {% else %}
-                                <p class="text-muted empty-state-text">
-                                    <i class="fa-solid fa-inbox"></i>
-                                    Aucune tâche
-                                </p>
-                            {% endif %}
-                        </div>
-                    </div>
-                {% endfor %}
-
-            </div>
-        </div>
     </div>
-
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="{{ path('front_project_index') }}" class="btn-bm-ghost">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+        <a href="{{ path('front_tasks_new', {projectId: project.id}) }}" class="btn-bm-primary">
+            <i class="bi bi-plus-circle"></i> Nouvelle tâche
+        </a>
+        <a href="{{ path('front_project_edit', {id: project.id}) }}" class="btn-bm-outline">
+            <i class="bi bi-pencil"></i> Modifier
+        </a>
+        {{ include('front/project/_delete_form.html.twig') }}
+    </div>
 </div>
 
-<!-- CSRF token pour le Kanban -->
+<!-- Description + membres -->
+<div class="row g-3 mb-4">
+    {% if project.projectDesc %}
+    <div class="col-12 col-md-8">
+        <div class="bm-card h-100">
+            <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.5rem;">
+                <i class="bi bi-text-left me-1"></i> Description
+            </div>
+            <p style="margin:0;color:var(--text);font-size:0.9rem;line-height:1.6;">{{ project.projectDesc }}</p>
+        </div>
+    </div>
+    {% endif %}
+    <div class="col-12 col-md-{{ project.projectDesc ? '4' : '12' }}">
+        <div class="bm-card h-100">
+            <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.75rem;">
+                <i class="bi bi-people me-1"></i> Membres ({{ project.users|length }})
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                {% for u in project.users %}
+                <div style="display:flex;align-items:center;gap:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:50px;padding:0.25rem 0.6rem;">
+                    <div class="bm-avatar" style="width:24px;height:24px;font-size:0.7rem;">{{ u.name|slice(0,1)|upper }}</div>
+                    <span style="font-size:0.82rem;color:var(--text);">{{ u.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kanban -->
+<div class="bm-card">
+    <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:1rem;">
+        <i class="bi bi-kanban me-1"></i> Tableau des tâches
+    </div>
+
+    <div class="kanban-board">
+        {% for status in ['En cours', 'Terminee', 'En attente', 'En retard'] %}
+            {% set colClass = status == 'En cours' ? 'col-en-cours' : (status == 'Terminee' ? 'col-terminee' : (status == 'En retard' ? 'col-en-retard' : 'col-en-attente')) %}
+            {% set colLabel = status == 'Terminee' ? 'Terminée' : status %}
+
+            <div class="kanban-col" data-status="{{ status }}">
+                <div class="kanban-col-title {{ colClass }}">{{ colLabel }}</div>
+                <div class="tasks-list">
+                    {% set filtered = [] %}
+                    {% for task in project.tasks %}
+                        {% if task.taskStatus and task.taskStatus.statusName == status %}
+                            {% set filtered = filtered|merge([task]) %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if filtered is not empty %}
+                        {% for task in filtered %}
+                        <div class="kanban-task" data-task-id="{{ task.id }}">
+                            <a href="{{ path('front_tasks_show', {id: task.id}) }}" class="kanban-task-title">
+                                {{ task.taskTitle }}
+                            </a>
+                            {% if task.taskDueDate %}
+                            <div class="kanban-task-date">
+                                <i class="bi bi-calendar-event"></i>
+                                {{ task.taskDueDate|date('d/m/Y') }}
+                            </div>
+                            {% endif %}
+                            {% if task.taskPriority %}
+                                {% set pn = task.taskPriority.priorityName %}
+                                {% set pc = pn == 'Tres faible' ? 'tres-faible' : (pn == 'Faible' ? 'faible' : (pn == 'Modere' ? 'modere' : (pn == 'Eleve' ? 'eleve' : 'tres-eleve'))) %}
+                                <div style="margin-top:0.3rem;">
+                                    <span class="badge-prio badge-prio-{{ pc }}">{{ pn }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color:var(--text-muted);font-size:0.8rem;text-align:center;padding:0.75rem 0;margin:0;">
+                            <i class="bi bi-inbox"></i> Aucune tâche
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
 <script>
 const csrfToken = "{{ csrf_token('task_status') }}";
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const columns = document.querySelectorAll('.tasks-list');
-
-    columns.forEach(column => {
-        Sortable.create(column, {
+    document.querySelectorAll('.tasks-list').forEach(col => {
+        Sortable.create(col, {
             group: 'kanban',
             animation: 150,
-            handle: '.drag-handle',
-            draggable: '.task-card',
+            draggable: '.kanban-task',
             ghostClass: 'drag-ghost',
             onAdd: function (evt) {
                 const item = evt.item;
-                const taskId = item.dataset.taskId;
-                const newStatus = evt.to.closest('.kanban-column').dataset.status;
-
+                const taskId  = item.dataset.taskId;
+                const newStatus = evt.to.closest('[data-status]').dataset.status;
                 fetch(`/front/tasks/${taskId}/status`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify({
-                        status: newStatus,
-                        _token: csrfToken
-                    })
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ status: newStatus, _token: csrfToken })
                 })
-                .then(res => {
-                    if (!res.ok) throw new Error('Erreur serveur');
-                    return res.json();
-                })
-                .then(data => {
-                    window.location.reload();
-                })
-                .catch(err => {
+                .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+                .then(() => window.location.reload())
+                .catch(() => {
                     evt.from.insertBefore(item, evt.from.children[evt.oldIndex] || null);
-                    alert('Erreur lors de la mise à jour');
                 });
             }
         });
@@ -175,8 +203,8 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 {% else %}
-<div class="alert alert-danger mt-5">
-    Accès refusé.
+<div class="bm-alert-danger">
+    <i class="bi bi-shield-x me-2"></i> Accès refusé. Vous n'êtes pas membre de ce projet.
 </div>
 {% endif %}
 

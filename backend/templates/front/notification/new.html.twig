@@ -1,11 +1,33 @@
-<!DOCTYPE html>
+{% extends 'base_front.html.twig' %}
 
-<title>New Notification</title>
+{% block title %}Nouvelle notification — BManager{% endblock %}
 
 {% block body %}
-    <h1>Create new Notification</h1>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title"><i class="bi bi-bell-plus me-2" style="color:var(--accent);"></i>Nouvelle notification</h1>
+    </div>
+    <a href="{{ path('app_notification_index') }}" class="btn-bm-ghost">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>
 
-    {{ include('notification/_form.html.twig') }}
-
-    <a href="{{ path('app_notification_index') }}">back to list</a>
+<div class="bm-card" style="max-width:600px;">
+    <div class="bm-form">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+        {% for child in form %}
+            <div class="mb-3">
+                {{ form_label(child) }}
+                {{ form_widget(child) }}
+                {{ form_errors(child) }}
+            </div>
+        {% endfor %}
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn-bm-primary">
+                <i class="bi bi-check-circle"></i> Enregistrer
+            </button>
+        </div>
+        {{ form_end(form) }}
+    </div>
+</div>
 {% endblock %}

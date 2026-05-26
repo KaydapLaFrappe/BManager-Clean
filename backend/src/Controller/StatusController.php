@@ -17,7 +17,7 @@ final class StatusController extends AbstractController
     #[Route(name: 'app_status_index', methods: ['GET'])]
     public function index(StatusRepository $statusRepository): Response
     {
-        return $this->render('status/index.html.twig', [
+        return $this->render('admin/status/index.html.twig', [
             'statuses' => $statusRepository->findAll(),
         ]);
     }
@@ -36,7 +36,7 @@ final class StatusController extends AbstractController
             return $this->redirectToRoute('app_status_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('status/new.html.twig', [
+        return $this->render('admin/status/new.html.twig', [
             'status' => $status,
             'form' => $form,
         ]);
@@ -45,7 +45,7 @@ final class StatusController extends AbstractController
     #[Route('/{id}', name: 'app_status_show', methods: ['GET'])]
     public function show(Status $status): Response
     {
-        return $this->render('status/show.html.twig', [
+        return $this->render('admin/status/show.html.twig', [
             'status' => $status,
         ]);
     }
@@ -62,7 +62,7 @@ final class StatusController extends AbstractController
             return $this->redirectToRoute('app_status_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('status/edit.html.twig', [
+        return $this->render('admin/status/edit.html.twig', [
             'status' => $status,
             'form' => $form,
         ]);

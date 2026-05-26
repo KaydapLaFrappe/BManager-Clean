@@ -1,42 +1,134 @@
 {% extends 'base_front.html.twig' %}
 
+{% block title %}Dashboard — BManager{% endblock %}
+
 {% block body %}
 
-<!-- Bloc projets -->
-<div class="dashboard-block mb-4">
-    <h2 class="block-title">🗂️ Mes projets</h2>
-    <div class="row">
-        {% for project in projects %}
-            {% if project.users.contains(app.user) %}
-                <div class="col-md-4 mb-4">
-                    <a href="{{ path('front_project_show', {id: project.id}) }}" class="card project-card text-decoration-none">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ project.projectName }}</h5>
-                        </div>
-                    </a>
-                </div>
-            {% endif %}
-        {% else %}
-            <p>Aucun projet enregistré.</p>
-        {% endfor %}
+<style>
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow);
+        padding: 1.4rem 1.6rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .stat-icon {
+        width: 48px; height: 48px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.4rem; flex-shrink: 0;
+    }
+    .stat-icon-green  { background: #dcfce7; color: #15803d; }
+    .stat-icon-blue   { background: #dbeafe; color: #1d4ed8; }
+    .stat-icon-red    { background: #fee2e2; color: #b91c1c; }
+    .stat-value { font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1; }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    .chart-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow);
+        padding: 1.5rem;
+    }
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+        margin: 0 0 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .section-title i { color: var(--accent); }
+</style>
+
+<!-- Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title">Bonjour {{ app.user.name }} 👋</h1>
+        <p class="bm-page-subtitle">Voici un aperçu de votre activité</p>
+    </div>
+    <a href="{{ path('front_project_new') }}" class="btn-bm-primary">
+        <i class="bi bi-plus-circle"></i> Nouveau projet
+    </a>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-green"><i class="bi bi-folder2-open"></i></div>
+            <div>
+                <div class="stat-value">{{ totalProjects }}</div>
+                <div class="stat-label">Projets actifs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-blue"><i class="bi bi-check2-square"></i></div>
+            <div>
+                <div class="stat-value">{{ totalTasks }}</div>
+                <div class="stat-label">Tâches au total</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-red"><i class="bi bi-exclamation-triangle"></i></div>
+            <div>
+                <div class="stat-value" style="color: {% if lateTasks > 0 %}var(--danger){% else %}var(--text){% endif %}">{{ lateTasks }}</div>
+                <div class="stat-label">En retard</div>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Bloc graphique moderne -->
-<div class="chart-block-modern mb-5">
-    <h2 class="block-title">📊 Suivi des tâches par projet</h2>
-    <canvas id="tasksByProjectChart" height="120"></canvas>
+<!-- Graphiques -->
+<div class="row g-3 mb-4">
+    <!-- Donut : répartition des statuts -->
+    <div class="col-12 col-md-5">
+        <div class="chart-card h-100">
+            <div class="section-title">
+                <i class="bi bi-pie-chart-fill"></i> Répartition des statuts
+            </div>
+            {% if totalTasks > 0 %}
+            <div style="display:flex;justify-content:center;">
+                <canvas id="statusDonutChart" style="max-height:240px;max-width:240px;"></canvas>
+            </div>
+            {% else %}
+            <p style="color:var(--text-muted);text-align:center;padding:2rem 0;">Aucune donnée à afficher.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bar : suivi par projet -->
+    <div class="col-12 col-md-7">
+        <div class="chart-card h-100">
+            <div class="section-title">
+                <i class="bi bi-bar-chart-fill"></i> Suivi des tâches par projet
+            </div>
+            <canvas id="tasksByProjectChart" style="max-height:240px;"></canvas>
+        </div>
+    </div>
 </div>
 
-<!-- Tableau des tâches par utilisateur -->
-<div class="dashboard-block mb-5">
-    <h2 class="block-title">👥 Tâches par utilisateur</h2>
+<!-- Tableau membres -->
+<div class="chart-card mb-4">
+    <div class="section-title">
+        <i class="bi bi-people-fill"></i> Tâches par membre
+    </div>
 
+    {% if users is not empty %}
     <div class="table-responsive">
-        <table class="table user-task-table">
+        <table class="bm-table">
             <thead>
                 <tr>
-                    <th>Utilisateur</th>
+                    <th>Membre</th>
                     <th>En cours</th>
                     <th>En attente</th>
                     <th>Terminées</th>
@@ -45,7 +137,6 @@
                 </tr>
             </thead>
             <tbody>
-
                 {% for user in users %}
                     {% set enCours = 0 %}
                     {% set enAttente = 0 %}
@@ -55,12 +146,11 @@
                     {% for task in tasks %}
                         {% if task.taskProject.users.contains(app.user) and user.tasks.contains(task) %}
                             {% set status = task.taskStatus.statusName %}
-
                             {% if status == 'En cours' %}
                                 {% set enCours = enCours + 1 %}
                             {% elseif status == 'En attente' %}
                                 {% set enAttente = enAttente + 1 %}
-                            {% elseif status == 'Terminée' %}
+                            {% elseif status == 'Terminée' or status == 'Terminee' %}
                                 {% set terminee = terminee + 1 %}
                             {% elseif status == 'En retard' %}
                                 {% set enRetard = enRetard + 1 %}
@@ -71,65 +161,149 @@
                     {% set total = enCours + enAttente + terminee + enRetard %}
 
                     <tr>
-                        <td><strong>{{ user.name }}</strong></td>
-                        <td><span class="badge badge-en-cours">{{ enCours }}</span></td>
-                        <td><span class="badge badge-en-attente">{{ enAttente }}</span></td>
-                        <td><span class="badge badge-terminee">{{ terminee }}</span></td>
-                        <td><span class="badge badge-en-retard">{{ enRetard }}</span></td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:0.6rem;">
+                                <div class="bm-avatar" style="width:32px;height:32px;font-size:0.85rem;">{{ user.name|slice(0,1)|upper }}</div>
+                                <strong>{{ user.name }}</strong>
+                            </div>
+                        </td>
+                        <td><span class="badge-status badge-en-cours">{{ enCours }}</span></td>
+                        <td><span class="badge-status badge-en-attente">{{ enAttente }}</span></td>
+                        <td><span class="badge-status badge-terminee">{{ terminee }}</span></td>
+                        <td><span class="badge-status badge-en-retard">{{ enRetard }}</span></td>
                         <td><strong>{{ total }}</strong></td>
                     </tr>
-
-                {% else %}
-                    <tr><td colspan="6">Aucun utilisateur trouvé.</td></tr>
                 {% endfor %}
-
             </tbody>
         </table>
     </div>
+    {% else %}
+        <p style="color:var(--text-muted);font-size:0.9rem;">Aucun membre trouvé.</p>
+    {% endif %}
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Dernières tâches -->
+<div class="chart-card">
+    <div class="section-title">
+        <i class="bi bi-clock-history"></i> Dernières tâches
+    </div>
 
+    {% set recentTasks = tasks|slice(0, 6) %}
+    {% if recentTasks is not empty %}
+    <div class="row g-2">
+        {% for task in recentTasks %}
+        <div class="col-12 col-md-6">
+            <a href="{{ path('front_tasks_show', {id: task.id}) }}" style="text-decoration:none;">
+                <div style="border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;background:var(--bg);transition:border-color 0.15s;"
+                     onmouseover="this.style.borderColor='var(--accent)'"
+                     onmouseout="this.style.borderColor='var(--border)'">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                        <strong style="font-size:0.88rem;color:var(--text);">{{ task.taskTitle }}</strong>
+                        {% if task.taskStatus %}
+                            {% set sn = task.taskStatus.statusName %}
+                            {% set sc = sn == 'En cours' ? 'en-cours' : (sn == 'Terminée' or sn == 'Terminee' ? 'terminee' : (sn == 'En retard' ? 'en-retard' : 'en-attente')) %}
+                            <span class="badge-status badge-{{ sc }}" style="white-space:nowrap;">{{ sn }}</span>
+                        {% endif %}
+                    </div>
+                    {% if task.taskProject %}
+                    <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.3rem;">
+                        <i class="bi bi-folder2"></i> {{ task.taskProject.projectName }}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p style="color:var(--text-muted);font-size:0.9rem;">Aucune tâche pour le moment.</p>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 const projectsData = {{ projectsData|json_encode|raw }};
 const labels = Object.keys(projectsData);
 
-const enCours = labels.map(p => projectsData[p]['En cours']);
-const terminee = labels.map(p => projectsData[p]['Terminee']);
-const enRetard = labels.map(p => projectsData[p]['En retard']);
-const enAttente = labels.map(p => projectsData[p]['En attente']);
+const enCours  = labels.map(p => (projectsData[p]['En cours']   || 0));
+const terminee = labels.map(p => (projectsData[p]['Terminée']   || projectsData[p]['Terminee'] || 0));
+const enRetard = labels.map(p => (projectsData[p]['En retard']  || 0));
+const enAttente= labels.map(p => (projectsData[p]['En attente'] || 0));
 
-const ctx = document.getElementById('tasksByProjectChart').getContext('2d');
+const fontFamily = 'Inter';
 
-new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: labels,
-        datasets: [
-            { label: 'En cours', data: enCours, backgroundColor: 'rgba(11, 92, 255, 0.6)', borderRadius: 10 },
-            { label: 'Terminée', data: terminee, backgroundColor: 'rgba(25, 135, 84, 0.6)', borderRadius: 10 },
-            { label: 'En retard', data: enRetard, backgroundColor: 'rgba(176, 0, 32, 0.6)', borderRadius: 10 },
-            { label: 'En attente', data: enAttente, backgroundColor: 'rgba(255, 193, 7, 0.6)', borderRadius: 10 }
-        ]
-    },
-    options: {
-        responsive: true,
-        scales: {
-            y: {
-                min: 0,
-                ticks: {
-                    stepSize: 1,
-                    color: document.body.classList.contains('dark-mode') ? '#fff' : '#000'
-                }
-            },
-            x: {
-                ticks: {
-                    color: document.body.classList.contains('dark-mode') ? '#fff' : '#000'
+// --- Donut : répartition globale des statuts ---
+const donutCanvas = document.getElementById('statusDonutChart');
+if (donutCanvas) {
+    const totalEnCours  = enCours.reduce((a, b) => a + b, 0);
+    const totalTerminee = terminee.reduce((a, b) => a + b, 0);
+    const totalEnRetard = enRetard.reduce((a, b) => a + b, 0);
+    const totalEnAttente= enAttente.reduce((a, b) => a + b, 0);
+
+    new Chart(donutCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['En cours', 'Terminée', 'En retard', 'En attente'],
+            datasets: [{
+                data: [totalEnCours, totalTerminee, totalEnRetard, totalEnAttente],
+                backgroundColor: [
+                    'rgba(59,130,246,0.85)',
+                    'rgba(34,197,94,0.85)',
+                    'rgba(239,68,68,0.85)',
+                    'rgba(234,179,8,0.85)'
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff',
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '65%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { font: { family: fontFamily, size: 12 }, padding: 14, boxWidth: 14 }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ` ${ctx.label} : ${ctx.parsed} tâche${ctx.parsed > 1 ? 's' : ''}`
+                    }
                 }
             }
         }
-    }
-});
+    });
+}
+
+// --- Bar : suivi par projet ---
+if (labels.length > 0) {
+    const ctx = document.getElementById('tasksByProjectChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                { label: 'En cours',   data: enCours,   backgroundColor: 'rgba(59,130,246,0.7)',  borderRadius: 6 },
+                { label: 'Terminée',   data: terminee,  backgroundColor: 'rgba(34,197,94,0.7)',   borderRadius: 6 },
+                { label: 'En retard',  data: enRetard,  backgroundColor: 'rgba(239,68,68,0.7)',   borderRadius: 6 },
+                { label: 'En attente', data: enAttente, backgroundColor: 'rgba(234,179,8,0.7)',   borderRadius: 6 }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top', labels: { font: { family: fontFamily, size: 12 } } }
+            },
+            scales: {
+                x: { stacked: true, ticks: { font: { family: fontFamily } } },
+                y: { stacked: true, min: 0, ticks: { stepSize: 1, font: { family: fontFamily } } }
+            }
+        }
+    });
+} else {
+    document.getElementById('tasksByProjectChart').parentElement.innerHTML =
+        '<p style="color:var(--text-muted);text-align:center;padding:2rem;">Aucune donnée à afficher.</p>';
+}
 </script>
 
 {% endblock %}

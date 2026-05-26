@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Role;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -10,6 +11,14 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 
 /**
+ * Repository pour l'entité User.
+ *
+ * Fournit des méthodes de requête personnalisées en plus des méthodes
+ * héritées de ServiceEntityRepository (find, findAll, findBy, findOneBy…).
+ *
+ * Implémente PasswordUpgraderInterface pour permettre à Symfony Security
+ * de re-hasher automatiquement les mots de passe en cas de changement d'algorithme.
+ *
  * @extends ServiceEntityRepository<User>
  */
 class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface
@@ -20,7 +29,9 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /**
-     * Used to upgrade (rehash) the user's password automatically over time.
+     * Utilisé par Symfony Security pour mettre à jour (re-hasher) le mot de passe
+     * d'un utilisateur automatiquement lorsque l'algorithme de hashage évolue.
+     * Cela améliore la sécurité sans obliger l'utilisateur à se reconnecter manuellement.
      */
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
@@ -33,51 +44,26 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
-    //    /**
-    //     * @return User[] Returns an array of User objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('u.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?User
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
-    public function findByRole(string $role): array
+    /**
+     * Retourne tous les utilisateurs ayant un rôle donné (ex : 'ROLE_USER', 'ROLE_ADMIN').
+     *
+     * Cette méthode utilise DQL (Doctrine Query Language) en jointure avec l'entité Role,
+     * ce qui est plus propre et portable que du SQL brut avec opérateurs JSON PostgreSQL.
+     *
+     * Exemple d'utilisation : $userRepository->findByRole('ROLE_USER')
+     *
+     * @return User[]
+     */
+    public function findByRole(string $roleName): array
     {
-        $pdo = $this->getEntityManager()->getConnection()->getNativeConnection();
-
-        $stmt = $pdo->prepare('
-            SELECT id
-            FROM "user"
-            WHERE roles::jsonb @> :role
-        ');
-
-        $stmt->execute([
-            ':role' => json_encode([$role]),
-        ]);
-
-        $ids = array_column($stmt->fetchAll(\PDO::FETCH_ASSOC), 'id');
-
-        if (!$ids) {
-            return [];
-        }
-
-        return $this->findBy(['id' => $ids]);
+        return $this->createQueryBuilder('u')
+            // On jointure avec la collection roleEntities de User
+            ->innerJoin('u.roleEntities', 'r')
+            // On filtre sur le nom du rôle stocké dans l'entité Role
+            ->andWhere('r.role_nom = :roleName')
+            ->setParameter('roleName', $roleName)
+            ->orderBy('u.name', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
-
 }

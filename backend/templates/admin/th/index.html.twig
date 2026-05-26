@@ -1,44 +1,49 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Liste des Th{% endblock %}
+{% block title %}Historique des tâches — Admin{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 text-primary">Liste des Th</h1>
-        <a href="{{ path('app_th_new') }}" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Nouveau Th
-        </a>
-    </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-clock-history me-2" style="color:var(--accent);"></i>Historique des modifications</h1>
+    <a href="{{ path('app_th_new') }}" class="btn-bm-primary">
+        <i class="bi bi-plus-lg"></i> Nouvel enregistrement
+    </a>
+</div>
 
+<div class="bm-card">
     <div class="table-responsive">
-        <table class="table table-hover align-middle shadow-sm">
-            <thead class="table-dark">
+        <table class="bm-table">
+            <thead>
                 <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Changelog</th>
-                    <th scope="col">Mis à jour le</th>
-                    <th scope="col">Actions</th>
+                    <th>#</th>
+                    <th>Tâche</th>
+                    <th>Changelog</th>
+                    <th>Mis à jour le</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
             {% for th in ths %}
                 <tr>
-                    <td>{{ th.id }}</td>
-                    <td>{{ th.thChangelog }}</td>
-                    <td>{{ th.thUpdatedAt ? th.thUpdatedAt|date('Y-m-d') : '' }}</td>
+                    <td style="color:var(--text-muted);font-size:0.82rem;">{{ th.id }}</td>
+                    <td style="font-size:0.85rem;">{{ th.task ? th.task.taskTitle : '—' }}</td>
+                    <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ th.thChangelog }}</td>
+                    <td>{{ th.thUpdatedAt ? th.thUpdatedAt|date('d/m/Y H:i') : '—' }}</td>
                     <td>
-                        <a href="{{ path('app_th_show', {'id': th.id}) }}" class="btn btn-sm btn-outline-info me-2">
-                            <i class="bi bi-eye"></i> Voir
-                        </a>
-                        <a href="{{ path('app_th_edit', {'id': th.id}) }}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-pencil"></i> Modifier
-                        </a>
+                        <div class="d-flex gap-2">
+                            <a href="{{ path('app_th_show', {'id': th.id}) }}" class="btn-bm-ghost" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_th_edit', {'id': th.id}) }}" class="btn-bm-outline" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {{ include('admin/th/_delete_form.html.twig') }}
+                        </div>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="4" class="text-center text-muted">Aucun enregistrement trouvé</td>
+                    <td colspan="5" class="text-center py-4" style="color:var(--text-muted);">Aucun enregistrement trouvé</td>
                 </tr>
             {% endfor %}
             </tbody>

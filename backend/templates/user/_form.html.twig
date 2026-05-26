@@ -1,4 +1,235 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+<style>
+.bm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+.bm-field-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.bm-input-wrap {
+    position: relative;
+}
+.bm-input-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+.bm-input-wrap input {
+    width: 100%;
+    padding: 0.65rem 0.9rem 0.65rem 2.4rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.92rem;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+}
+.bm-input-wrap input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(5,150,105,0.12);
+}
+.bm-section-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.5rem 0 1rem;
+}
+.bm-section-divider span {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.bm-section-divider::before,
+.bm-section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+.role-grid {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+.role-card {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+    min-width: 160px;
+}
+.role-card:hover {
+    border-color: var(--accent);
+    background: var(--accent-light, #f0fdf4);
+}
+.role-card input[type="checkbox"] {
+    display: none;
+}
+.role-card.checked {
+    border-color: var(--accent);
+    background: var(--accent-light, #f0fdf4);
+}
+.role-card .rc-check {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.15s, background 0.15s;
+    font-size: 0.75rem;
+    color: transparent;
+}
+.role-card.checked .rc-check {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+.role-card .rc-icon {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    transition: color 0.15s;
+}
+.role-card.checked .rc-icon {
+    color: var(--accent);
+}
+.role-card .rc-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+}
+.rc-desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+}
+.pw-toggle {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0;
+    font-size: 0.95rem;
+}
+.pw-toggle:hover { color: var(--accent); }
+</style>
+
+{{ form_start(form, {'attr': {'novalidate': 'novalidate', 'id': 'user-form'}}) }}
+
+<!-- Ligne nom + email -->
+<div class="row g-3 mb-1">
+    <div class="col-12 col-sm-6">
+        <div class="bm-field">
+            <label class="bm-field-label" for="{{ form.name.vars.id }}">
+                <i class="bi bi-person me-1"></i> Pseudo
+            </label>
+            <div class="bm-input-wrap">
+                <i class="bi bi-person bm-input-icon"></i>
+                {{ form_widget(form.name, {'attr': {'class': '', 'placeholder': 'Jean Dupont'}}) }}
+            </div>
+            {{ form_errors(form.name) }}
+        </div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="bm-field">
+            <label class="bm-field-label" for="{{ form.email.vars.id }}">
+                <i class="bi bi-envelope me-1"></i> Email
+            </label>
+            <div class="bm-input-wrap">
+                <i class="bi bi-envelope bm-input-icon"></i>
+                {{ form_widget(form.email, {'attr': {'class': '', 'placeholder': 'jean@exemple.fr'}}) }}
+            </div>
+            {{ form_errors(form.email) }}
+        </div>
+    </div>
+</div>
+
+<!-- Mot de passe -->
+<div class="bm-section-divider"><span><i class="bi bi-shield-lock me-1"></i>Sécurité</span></div>
+
+<div class="bm-field mb-1">
+    <label class="bm-field-label" for="{{ form.plainPassword.vars.id }}">
+        <i class="bi bi-key me-1"></i> Mot de passe
+    </label>
+    <div class="bm-input-wrap">
+        <i class="bi bi-lock bm-input-icon"></i>
+        {{ form_widget(form.plainPassword, {'attr': {'class': '', 'placeholder': '••••••••', 'id': 'pw-input'}}) }}
+        <button type="button" class="pw-toggle" onclick="togglePw()" id="pw-btn" title="Afficher/masquer">
+            <i class="bi bi-eye" id="pw-icon"></i>
+        </button>
+    </div>
+    {{ form_errors(form.plainPassword) }}
+</div>
+
+<!-- Rôles -->
+<div class="bm-section-divider"><span><i class="bi bi-shield me-1"></i>Rôles</span></div>
+
+<div class="role-grid" id="role-grid">
+{% for child in form.roles %}
+    {% set isChecked = child.vars.checked %}
+    {% set roleVal = child.vars.value %}
+    {% set isAdmin = roleVal == 'ROLE_ADMIN' %}
+    <label class="role-card {{ isChecked ? 'checked' : '' }}" for="{{ child.vars.id }}">
+        {{ form_widget(child) }}
+        <span class="rc-check"><i class="bi bi-check2"></i></span>
+        <i class="bi {{ isAdmin ? 'bi-shield-fill-check' : 'bi-person-fill' }} rc-icon"></i>
+        <div>
+            <div class="rc-label">{{ child.vars.label }}</div>
+            <div class="rc-desc">{{ isAdmin ? 'Accès complet admin' : 'Accès espace membre' }}</div>
+        </div>
+    </label>
+{% endfor %}
+</div>
+{{ form_errors(form.roles) }}
+
+<div class="d-flex gap-2 mt-4">
+    <button type="submit" class="btn-bm-primary">
+        <i class="bi bi-check-circle"></i> {{ button_label|default('Enregistrer') }}
+    </button>
+</div>
+
 {{ form_end(form) }}
+
+<script>
+document.querySelectorAll('#role-grid .role-card').forEach(card => {
+    const cb = card.querySelector('input[type="checkbox"]');
+    cb.addEventListener('change', () => card.classList.toggle('checked', cb.checked));
+});
+
+function togglePw() {
+    const input = document.getElementById('pw-input');
+    const icon  = document.getElementById('pw-icon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+}
+</script>

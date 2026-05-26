@@ -1,0 +1,105 @@
+{% extends 'base_front.html.twig' %}
+
+{% block title %}Mon profil — BManager{% endblock %}
+
+{% block body %}
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title"><i class="bi bi-person-circle me-2" style="color:var(--accent);"></i>Mon profil</h1>
+        <p class="bm-page-subtitle">Informations de votre compte</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Infos principales -->
+    <div class="col-12 col-md-5">
+        <div class="bm-card">
+            <div style="display:flex;align-items:center;gap:1.2rem;margin-bottom:1.5rem;">
+                <div class="bm-avatar" style="width:64px;height:64px;font-size:1.6rem;flex-shrink:0;">
+                    {{ user.name|slice(0,1)|upper }}
+                </div>
+                <div>
+                    <div style="font-size:1.1rem;font-weight:700;color:var(--text);">{{ user.name }}</div>
+                    <div style="font-size:0.85rem;color:var(--text-muted);">{{ user.email }}</div>
+                </div>
+            </div>
+
+            <dl style="display:grid;grid-template-columns:auto 1fr;gap:0.5rem 1.2rem;margin:0;">
+                <dt style="color:var(--text-muted);font-size:0.82rem;font-weight:600;padding-top:2px;">Nom</dt>
+                <dd style="margin:0;color:var(--text);font-size:0.9rem;">{{ user.name }}</dd>
+
+                <dt style="color:var(--text-muted);font-size:0.82rem;font-weight:600;padding-top:2px;">Email</dt>
+                <dd style="margin:0;color:var(--text);font-size:0.9rem;">{{ user.email }}</dd>
+
+                <dt style="color:var(--text-muted);font-size:0.82rem;font-weight:600;padding-top:2px;">Membre depuis</dt>
+                <dd style="margin:0;color:var(--text);font-size:0.9rem;">
+                    {% if user.createdAt %}
+                        {{ user.createdAt|date('d/m/Y') }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </dd>
+
+                <dt style="color:var(--text-muted);font-size:0.82rem;font-weight:600;padding-top:2px;">Rôles</dt>
+                <dd style="margin:0;">
+                    {% for role in user.roleEntities %}
+                        <span style="display:inline-block;background:var(--accent-light);color:var(--accent-dark);border:1px solid var(--accent);border-radius:6px;padding:0.1rem 0.55rem;font-size:0.78rem;font-weight:600;font-family:monospace;margin-right:0.3rem;">
+                            {{ role.roleNom }}
+                        </span>
+                    {% else %}
+                        <span style="color:var(--text-muted);font-size:0.85rem;">Aucun rôle</span>
+                    {% endfor %}
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="col-12 col-md-7">
+        <div class="row g-3">
+            <div class="col-6">
+                <div class="bm-card" style="text-align:center;padding:1.5rem 1rem;">
+                    <div style="font-size:2rem;font-weight:700;color:var(--accent);">{{ user.projects|length }}</div>
+                    <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.25rem;">
+                        <i class="bi bi-folder2-open"></i> Projets
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="bm-card" style="text-align:center;padding:1.5rem 1rem;">
+                    <div style="font-size:2rem;font-weight:700;color:var(--accent);">{{ user.tasks|length }}</div>
+                    <div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.25rem;">
+                        <i class="bi bi-check2-square"></i> Tâches assignées
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projets liste -->
+            {% if user.projects is not empty %}
+            <div class="col-12">
+                <div class="bm-card">
+                    <div style="font-size:0.92rem;font-weight:700;color:var(--text);margin-bottom:0.8rem;">
+                        <i class="bi bi-folder2" style="color:var(--accent);"></i> Mes projets
+                    </div>
+                    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.4rem;">
+                        {% for project in user.projects %}
+                        <li>
+                            <a href="{{ path('front_project_show', {id: project.id}) }}"
+                               style="display:flex;align-items:center;gap:0.5rem;text-decoration:none;color:var(--text);font-size:0.88rem;padding:0.4rem 0.6rem;border-radius:6px;transition:background 0.15s;"
+                               onmouseover="this.style.background='var(--accent-light)'"
+                               onmouseout="this.style.background='transparent'">
+                                <i class="bi bi-folder" style="color:var(--accent);"></i>
+                                {{ project.projectName }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

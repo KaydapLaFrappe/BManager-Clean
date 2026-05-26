@@ -1,193 +1,80 @@
-{% extends 'base_front.html.twig' %}
-{% block title %}Gestion des Utilisateurs{% endblock %}
+{% extends 'base_admin.html.twig' %}
+
+{% block title %}Utilisateurs — Admin{% endblock %}
 
 {% block body %}
-<div class="users-page-wrapper">
-    
-    <!-- Header de la page -->
-    <div class="page-header-modern">
-        <div class="header-content">
-            <div class="header-title-section">
-                <h1 class="modern-title">
-                    <i class="fa-solid fa-users"></i>
-                    Gestion des Utilisateurs
-                </h1>
-                <p class="header-subtitle">Gérez les utilisateurs et leurs permissions</p>
-            </div>
-            <div class="header-actions">
-                <a href="{{ path('user_new') }}" class="btn-glass btn-primary">
-                    <i class="fa-solid fa-plus"></i>
-                    Nouvel utilisateur
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Statistiques rapides -->
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-icon">
-                <i class="fa-solid fa-users"></i>
-            </div>
-            <div class="stat-content">
-                <div class="stat-value">{{ users|length }}</div>
-                <div class="stat-label">Total Utilisateurs</div>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon admin">
-                <i class="fa-solid fa-user-shield"></i>
-            </div>
-            <div class="stat-content">
-                <div class="stat-value">
-                    {% set admins = users|filter(u => 'ROLE_ADMIN' in u.roles)|length %}
-                    {{ admins }}
-                </div>
-                <div class="stat-label">Administrateurs</div>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon user">
-                <i class="fa-solid fa-user"></i>
-            </div>
-            <div class="stat-content">
-                <div class="stat-value">
-                    {% set regularUsers = users|filter(u => 'ROLE_ADMIN' not in u.roles)|length %}
-                    {{ regularUsers }}
-                </div>
-                <div class="stat-label">Utilisateurs</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Table des utilisateurs -->
-    <div class="users-table-wrapper">
-        <div class="table-header">
-            <h2 class="table-title">
-                <i class="fa-solid fa-list"></i>
-                Liste des utilisateurs
-            </h2>
-            <div class="table-filters">
-                <input type="text" class="search-input" placeholder="Rechercher un utilisateur..." id="searchUser">
-            </div>
-        </div>
-
-        {% if users %}
-            <div class="table-responsive">
-                <table class="modern-table">
-                    <thead>
-                        <tr>
-                            <th>
-                                <i class="fa-solid fa-hashtag"></i>
-                                ID
-                            </th>
-                            <th>
-                                <i class="fa-solid fa-user"></i>
-                                Nom
-                            </th>
-                            <th>
-                                <i class="fa-solid fa-envelope"></i>
-                                Email
-                            </th>
-                            <th>
-                                <i class="fa-solid fa-shield-halved"></i>
-                                Rôles
-                            </th>
-                            <th>
-                                <i class="fa-solid fa-calendar"></i>
-                                Créé le
-                            </th>
-                            <th class="text-center">
-                                <i class="fa-solid fa-cog"></i>
-                                Actions
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    {% for user in users %}
-                        <tr class="user-row">
-                            <td class="user-id">
-                                <span class="id-badge">#{{ user.id }}</span>
-                            </td>
-                            <td class="user-name">
-                                <div class="user-avatar">
-                                    {{ user.name|first|upper }}
-                                </div>
-                                <span class="user-name-text">{{ user.name }}</span>
-                            </td>
-                            <td class="user-email">
-                                <a href="mailto:{{ user.email }}" class="email-link">
-                                    {{ user.email }}
-                                </a>
-                            </td>
-                            <td class="user-roles">
-                                {% if 'ROLE_ADMIN' in user.roles %}
-                                    <span class="role-badge role-admin">
-                                        <i class="fa-solid fa-shield"></i>
-                                        Admin
-                                    </span>
-                                {% else %}
-                                    <span class="role-badge role-user">
-                                        <i class="fa-solid fa-user"></i>
-                                        User
-                                    </span>
-                                {% endif %}
-                            </td>
-                            <td class="user-date">
-                                <span class="date-text">
-                                    <i class="fa-regular fa-clock"></i>
-                                    {{ user.createdAt ? user.createdAt|date('d/m/Y') : '-' }}
-                                </span>
-                            </td>
-                            <td class="user-actions">
-                                <div class="action-buttons">
-                                    <a href="{{ path('user_show', {'id': user.id}) }}" 
-                                       class="btn-action btn-view" 
-                                       title="Voir">
-                                        <i class="fa-solid fa-eye"></i>
-                                    </a>
-                                    {% if is_granted('ROLE_ADMIN') %}
-                                        <a href="{{ path('user_edit', {'id': user.id}) }}" 
-                                           class="btn-action btn-edit" 
-                                           title="Modifier">
-                                            <i class="fa-solid fa-pen"></i>
-                                        </a>
-                                    {% endif %}
-                                </div>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="empty-state">
-                <div class="empty-icon">
-                    <i class="fa-solid fa-users-slash"></i>
-                </div>
-                <h3 class="empty-title">Aucun utilisateur</h3>
-                <p class="empty-text">Il n'y a pas encore d'utilisateurs enregistrés.</p>
-                <a href="{{ path('user_new') }}" class="btn-glass btn-primary">
-                    <i class="fa-solid fa-plus"></i>
-                    Créer le premier utilisateur
-                </a>
-            </div>
-        {% endif %}
-    </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-people me-2" style="color:var(--accent);"></i>Utilisateurs</h1>
+    <a href="{{ path('user_new') }}" class="btn-bm-primary">
+        <i class="bi bi-plus-lg"></i> Nouvel utilisateur
+    </a>
 </div>
 
-<script>
-// Recherche en temps réel
-document.getElementById('searchUser')?.addEventListener('input', function(e) {
-    const searchTerm = e.target.value.toLowerCase();
-    const rows = document.querySelectorAll('.user-row');
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(searchTerm) ? '' : 'none';
-    });
-});
-</script>
+<div class="bm-card">
+    <div class="table-responsive">
+        <table class="bm-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Rôles</th>
+                    <th>Vérifié</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td style="color:var(--text-muted);font-size:0.82rem;">{{ user.id }}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:0.6rem;">
+                            <div style="width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:0.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                {{ user.name|slice(0,1)|upper }}
+                            </div>
+                            <strong>{{ user.name }}</strong>
+                        </div>
+                    </td>
+                    <td style="font-size:0.88rem;color:var(--text-muted);">{{ user.email }}</td>
+                    <td>
+                        {% for role in user.roles %}
+                            {% if role == 'ROLE_ADMIN' %}
+                                <span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:0.2rem 0.6rem;border-radius:50px;font-size:0.75rem;font-weight:600;">
+                                    <i class="bi bi-shield-fill me-1"></i>Admin
+                                </span>
+                            {% elseif role == 'ROLE_USER' %}
+                                <span style="background:#f0fdf4;color:#059669;border:1px solid #d1fae5;padding:0.2rem 0.6rem;border-radius:50px;font-size:0.75rem;font-weight:600;">
+                                    <i class="bi bi-person me-1"></i>User
+                                </span>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% if user.isVerified %}
+                            <i class="bi bi-check-circle-fill" style="color:var(--accent);"></i>
+                        {% else %}
+                            <i class="bi bi-x-circle" style="color:var(--text-muted);"></i>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{{ path('user_show', {'id': user.id}) }}" class="btn-bm-ghost" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('user_edit', {'id': user.id}) }}" class="btn-bm-outline" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {{ include('user/_delete_form.html.twig') }}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-4" style="color:var(--text-muted);">Aucun utilisateur trouvé</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}

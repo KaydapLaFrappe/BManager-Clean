@@ -1,118 +1,79 @@
-{% extends 'base_front.html.twig' %}
+{% extends 'base_admin.html.twig' %}
 
-{% block title %}Détail utilisateur{% endblock %}
+{% block title %}{{ user.name }} — Admin{% endblock %}
 
 {% block body %}
-<div class="users-page-wrapper">
-    
-    <!-- Header de la page -->
-    <div class="page-header-modern">
-        <div class="header-content">
-            <div class="header-title-section">
-                <h1 class="modern-title">
-                    <i class="fa-solid fa-user"></i>
-                    Détail de l'utilisateur
-                </h1>
-                <p class="header-subtitle">Informations complètes de {{ user.name }}</p>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-person me-2" style="color:var(--accent);"></i>{{ user.name }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('user_edit', {'id': user.id}) }}" class="btn-bm-outline">
+            <i class="bi bi-pencil"></i> Modifier
+        </a>
+        {{ include('user/_delete_form.html.twig') }}
+        <a href="{{ path('user_index') }}" class="btn-bm-ghost">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="bm-card">
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+                <div style="width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:1.4rem;display:flex;align-items:center;justify-content:center;">
+                    {{ user.name|slice(0,1)|upper }}
+                </div>
+                <div>
+                    <div style="font-weight:700;font-size:1.1rem;">{{ user.name }}</div>
+                    <div style="color:var(--text-muted);font-size:0.85rem;">{{ user.email }}</div>
+                </div>
             </div>
-            <div class="header-actions">
-                <a href="{{ path('user_index') }}" class="btn-glass btn-secondary">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    Retour
-                </a>
-                <a href="{{ path('user_edit', {'id': user.id}) }}" class="btn-glass btn-primary">
-                    <i class="fa-solid fa-pen"></i>
-                    Modifier
-                </a>
-            </div>
+
+            <dl style="display:grid;grid-template-columns:130px 1fr;gap:0.75rem 1rem;margin:0;">
+                <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">ID</dt>
+                <dd style="margin:0;font-size:0.9rem;">{{ user.id }}</dd>
+
+                <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Rôles</dt>
+                <dd style="margin:0;">
+                    {% for role in user.roles %}
+                        {% if role == 'ROLE_ADMIN' %}
+                            <span style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:0.2rem 0.6rem;border-radius:50px;font-size:0.75rem;font-weight:600;display:inline-block;margin-bottom:0.25rem;">
+                                <i class="bi bi-shield-fill me-1"></i>Admin
+                            </span>
+                        {% elseif role == 'ROLE_USER' %}
+                            <span style="background:#f0fdf4;color:#059669;border:1px solid #d1fae5;padding:0.2rem 0.6rem;border-radius:50px;font-size:0.75rem;font-weight:600;display:inline-block;margin-bottom:0.25rem;">
+                                <i class="bi bi-person me-1"></i>User
+                            </span>
+                        {% endif %}
+                    {% endfor %}
+                </dd>
+
+                <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Email vérifié</dt>
+                <dd style="margin:0;font-size:0.9rem;">
+                    {% if user.isVerified %}
+                        <i class="bi bi-check-circle-fill" style="color:var(--accent);"></i> Oui
+                    {% else %}
+                        <i class="bi bi-x-circle" style="color:var(--text-muted);"></i> Non
+                    {% endif %}
+                </dd>
+            </dl>
         </div>
     </div>
 
-    <!-- Carte utilisateur -->
-    <div class="users-table-wrapper">
-        <div class="user-detail-card">
-            <!-- Avatar et nom -->
-            <div class="user-detail-header">
-                <div class="user-avatar-large">
-                    {{ user.name|first|upper }}
-                </div>
-                <div class="user-detail-title">
-                    <h2>{{ user.name }}</h2>
-                    <span class="user-id-badge">#{{ user.id }}</span>
-                </div>
-            </div>
-
-            <!-- Informations -->
-            <div class="user-detail-body">
-                <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="fa-solid fa-envelope"></i>
-                        Email
-                    </div>
-                    <div class="detail-value">
-                        <a href="mailto:{{ user.email }}" class="email-link">
-                            {{ user.email }}
-                        </a>
-                    </div>
-                </div>
-
-                <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        Rôles
-                    </div>
-                    <div class="detail-value">
-                        {% if user.roles is not empty %}
-                            {% for role in user.roles %}
-                                {% if role == 'ROLE_ADMIN' %}
-                                    <span class="role-badge role-admin">
-                                        <i class="fa-solid fa-shield"></i>
-                                        Admin
-                                    </span>
-                                {% elseif role == 'ROLE_USER' %}
-                                    <span class="role-badge role-user">
-                                        <i class="fa-solid fa-user"></i>
-                                        User
-                                    </span>
-                                {% else %}
-                                    <span class="role-badge role-user">
-                                        <i class="fa-solid fa-tag"></i>
-                                        {{ role }}
-                                    </span>
-                                {% endif %}
-                            {% endfor %}
-                        {% else %}
-                            <span class="text-muted">Aucun rôle</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="detail-row">
-                    <div class="detail-label">
-                        <i class="fa-solid fa-calendar"></i>
-                        Créé le
-                    </div>
-                    <div class="detail-value">
-                        <span class="date-text">
-                            <i class="fa-regular fa-clock"></i>
-                            {{ user.createdAt|date('d/m/Y à H:i') }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="user-detail-footer">
-                <a href="{{ path('user_index') }}" class="btn-glass btn-secondary">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    Retour à la liste
-                </a>
-                <a href="{{ path('user_edit', {'id': user.id}) }}" class="btn-glass btn-primary">
-                    <i class="fa-solid fa-pen"></i>
-                    Modifier
-                </a>
-                {{ include('user/_delete_form.html.twig') }}
-            </div>
+    <div class="col-md-7">
+        <div class="bm-card">
+            <h2 style="font-size:1rem;font-weight:600;margin-bottom:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">Projets</h2>
+            {% if user.projects is defined and user.projects is not empty %}
+                <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.4rem;">
+                    {% for project in user.projects %}
+                        <li style="font-size:0.88rem;padding:0.4rem 0.6rem;border-radius:6px;background:var(--bg);">
+                            <i class="bi bi-folder2 me-2" style="color:var(--accent);"></i>{{ project.projectName }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">Aucun projet</p>
+            {% endif %}
         </div>
     </div>
 </div>

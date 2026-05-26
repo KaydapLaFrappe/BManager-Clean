@@ -1,4 +1,19 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
-{{ form_end(form) }}
+<div class="bm-form">
+    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+    {% for child in form %}
+        <div class="mb-3">
+            {{ form_label(child) }}
+            {{ form_widget(child) }}
+            {{ form_errors(child) }}
+        </div>
+    {% endfor %}
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn-bm-primary">
+            <i class="bi bi-check-circle"></i> {{ button_label|default('Enregistrer') }}
+        </button>
+    </div>
+
+    {{ form_end(form) }}
+</div>

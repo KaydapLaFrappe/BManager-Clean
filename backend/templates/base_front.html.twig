@@ -1,244 +1,628 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}GestionProjet - Front{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BManager{% endblock %}</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-
-    <link rel="stylesheet" href="{{ asset('css/accueil.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/projet.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/task.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/user.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        .notif-wrapper { position: relative; display: inline-block; }
-        .notif-badge {
+        :root {
+            --bg: #f0fdf4;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --card-bg: #ffffff;
+            --border: #d1fae5;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08);
+            --radius-card: 12px;
+            --radius-btn: 8px;
+            --navbar-height: 64px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-top: var(--navbar-height);
+        }
+
+        /* ===== NAVBAR ===== */
+        .bm-navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--navbar-height);
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            gap: 1rem;
+        }
+
+        .bm-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--accent);
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+        .bm-brand i { font-size: 1.4rem; }
+        .bm-brand:hover { color: var(--accent-hover); }
+
+        .bm-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .bm-nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.85rem;
+            border-radius: var(--radius-btn);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.15s, color 0.15s;
+        }
+        .bm-nav-links a:hover,
+        .bm-nav-links a.active {
+            background: var(--bg);
+            color: var(--accent);
+        }
+
+        .bm-spacer { flex: 1; }
+
+        /* Notification dropdown */
+        .bm-notif-btn {
+            position: relative;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            padding: 0.45rem 0.75rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.15s, color 0.15s;
+        }
+        .bm-notif-btn:hover { background: var(--bg); color: var(--accent); }
+
+        .bm-notif-badge {
             position: absolute;
             top: -5px; right: -5px;
-            background-color: #dc3545; color: white;
-            border-radius: 50%; padding: 2px 6px;
-            font-size: 10px; font-weight: bold;
-            display: none; z-index: 10;
+            background: var(--danger);
+            color: #fff;
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: 700;
+            width: 18px; height: 18px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
         }
+
+        /* Avatar + dropdown */
+        .bm-avatar-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            padding: 0.35rem 0.75rem;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text);
+            transition: background 0.15s;
+        }
+        .bm-avatar-btn:hover { background: var(--bg); }
+
+        .bm-avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .dropdown-menu {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+            padding: 0.4rem;
+            min-width: 180px;
+        }
+        .dropdown-item {
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.88rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .dropdown-item:hover { background: var(--bg); color: var(--accent); }
+        .dropdown-item.text-danger:hover { background: #fee2e2; color: var(--danger); }
+        .dropdown-divider { border-color: var(--border); margin: 0.3rem 0; }
+
+        /* Notification dropdown panel */
+        .bm-notif-dropdown {
+            position: absolute;
+            top: calc(var(--navbar-height) + 8px);
+            right: 1.5rem;
+            width: 360px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            z-index: 1050;
+            display: none;
+        }
+        .bm-notif-dropdown.open { display: block; }
+        .bm-notif-dropdown-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1rem 0.6rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .bm-notif-dropdown-header h6 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .bm-notif-dropdown-body { max-height: 340px; overflow-y: auto; }
+        .bm-notif-dropdown-footer {
+            padding: 0.6rem 1rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        .bm-notif-dropdown-footer a {
+            font-size: 0.82rem;
+            color: var(--accent);
+            text-decoration: none;
+        }
+        .bm-notif-dropdown-footer a:hover { text-decoration: underline; }
+
+        /* ===== MAIN CONTENT ===== */
+        .bm-main {
+            padding: 2rem 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== CARDS ===== */
+        .bm-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-bm-primary {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-btn);
+            padding: 0.5rem 1.1rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background 0.15s;
+        }
+        .btn-bm-primary:hover { background: var(--accent-hover); color: #fff; }
+
+        .btn-bm-outline {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-btn);
+            padding: 0.45rem 1rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background 0.15s, color 0.15s;
+        }
+        .btn-bm-outline:hover { background: var(--accent); color: #fff; }
+
+        .btn-bm-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            border-radius: var(--radius-btn);
+            padding: 0.45rem 1rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background 0.15s, color 0.15s;
+        }
+        .btn-bm-danger:hover { background: var(--danger); color: #fff; }
+
+        .btn-bm-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            padding: 0.45rem 1rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background 0.15s, color 0.15s;
+        }
+        .btn-bm-ghost:hover { background: var(--bg); color: var(--text); }
+
+        /* ===== BADGES STATUT ===== */
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-en-cours   { background: #dbeafe; color: #1d4ed8; }
+        .badge-terminee   { background: #dcfce7; color: #15803d; }
+        .badge-en-retard  { background: #fee2e2; color: #b91c1c; }
+        .badge-en-attente { background: #fef9c3; color: #a16207; }
+        .badge-inconnu    { background: #f3f4f6; color: #374151; }
+
+        /* ===== BADGES PRIORITE ===== */
+        .badge-prio {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-prio-tres-faible { background: #f0fdf4; color: #15803d; }
+        .badge-prio-faible      { background: #dcfce7; color: #16a34a; }
+        .badge-prio-modere      { background: #fefce8; color: #ca8a04; }
+        .badge-prio-eleve       { background: #fff7ed; color: #ea580c; }
+        .badge-prio-tres-eleve  { background: #fee2e2; color: #b91c1c; }
+
+        /* ===== FORMS ===== */
+        .bm-form label {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 0.35rem;
+            display: block;
+        }
+        .bm-form .form-control,
+        .bm-form .form-select {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            font-size: 0.9rem;
+            padding: 0.55rem 0.85rem;
+            color: var(--text);
+            background: var(--card-bg);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .bm-form .form-control:focus,
+        .bm-form .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(5,150,105,0.15);
+            outline: none;
+        }
+
+        /* ===== PAGE TITLE ===== */
+        .bm-page-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+        }
+        .bm-page-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0.2rem 0 0;
+        }
+
+        /* ===== KANBAN ===== */
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+        .kanban-col {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 0.85rem;
+        }
+        .kanban-col-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+        .kanban-col-title.col-en-cours   { border-color: #3b82f6; color: #1d4ed8; }
+        .kanban-col-title.col-terminee   { border-color: #22c55e; color: #15803d; }
+        .kanban-col-title.col-en-retard  { border-color: #ef4444; color: #b91c1c; }
+        .kanban-col-title.col-en-attente { border-color: #eab308; color: #a16207; }
+
+        .kanban-task {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.65rem 0.75rem;
+            margin-bottom: 0.5rem;
+            cursor: grab;
+        }
+        .kanban-task:active { cursor: grabbing; }
+        .kanban-task-title { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+        .kanban-task-date { font-size: 0.75rem; color: var(--text-muted); }
+        .drag-ghost { opacity: 0.4; }
+
+        /* ===== ALERT ===== */
+        .bm-alert-danger {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            border-radius: var(--radius-card);
+            color: var(--danger);
+            padding: 1rem 1.25rem;
+            font-size: 0.9rem;
+        }
+
+        /* ===== TABLE ===== */
+        .bm-table { width: 100%; border-collapse: collapse; }
+        .bm-table th {
+            background: var(--bg);
+            border-bottom: 2px solid var(--border);
+            padding: 0.65rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            text-align: left;
+        }
+        .bm-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+        .bm-table tr:last-child td { border-bottom: none; }
+        .bm-table tr:hover td { background: var(--bg); }
+
+        /* ===== AVATARS ===== */
+        .bm-avatar-sm {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fff;
+            margin-left: -6px;
+        }
+        .bm-avatar-sm:first-child { margin-left: 0; }
+
+        /* ===== FLASH MESSAGES ===== */
+        .bm-flash {
+            border-radius: var(--radius-card);
+            padding: 0.85rem 1.2rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .bm-flash-success { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .bm-flash-danger  { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; }
+        .bm-flash-info    { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
     </style>
+
+    {% block stylesheets %}{% endblock %}
 </head>
 
 <body>
-<div class="page-background">
-    <div class="layout">
-
-        {% if app.user %}
-        <nav class="sidebar">
-            <div class="sidebar-header">
-                <div class="logo-box">
-                    <i class="fa-solid fa-briefcase me-2"></i>
-                    BManager
-                </div>
-
-                <div class="sidebar-actions">
-                    <div class="notif-wrapper">
-                        <a href="#" id="notif-open" class="notif-icon">
-                            <i class="fa-solid fa-bell"></i>
-                            <span class="notif-badge">0</span>
-                        </a>
-                    </div>
-
-                    <div class="dark-mode-wrapper">
-                        <label class="switch" id="switch">
-                            <input type="checkbox">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="sidebar-content">
-                <ul class="nav flex-column">
-
-                    <li class="nav-item mb-2">
-                        <a href="{{ path('front_accueil') }}"
-                           class="nav-link {% if app.request.attributes.get('_route') == 'front_accueil' %}active{% endif %}">
-                            <i class="fa-solid fa-chart-line me-2"></i> Dashboard
-                        </a>
-                    </li>
-
-                    <li class="nav-item mb-2">
-                        <a class="nav-link d-flex justify-content-between align-items-center"
-                           data-bs-toggle="collapse" href="#menuProjets">
-                            <span><i class="fa-solid fa-folder-open me-2"></i> Projets</span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </a>
-                        <div class="collapse" id="menuProjets">
-                            <ul class="nav flex-column sub-menu">
-                                <li class="nav-item">
-                                    <a href="{{ path('front_project_index') }}" class="nav-link">
-                                        <i class="fa-solid fa-list me-2"></i> Gérer les projets
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li class="nav-item mb-2">
-                        <a class="nav-link d-flex justify-content-between align-items-center"
-                           data-bs-toggle="collapse" href="#menuTaches">
-                            <span><i class="fa-solid fa-list-check me-2"></i> Tâches</span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </a>
-                        <div class="collapse" id="menuTaches">
-                            <ul class="nav flex-column sub-menu">
-                                <li class="nav-item">
-                                    <a href="{{ path('front_tasks_index') }}" class="nav-link">
-                                        <i class="fa-solid fa-list me-2"></i> Gérer les tâches
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    {% if is_granted('ROLE_ADMIN') %}
-                    <li class="nav-item mb-2">
-                        <a class="nav-link d-flex justify-content-between align-items-center"
-                           data-bs-toggle="collapse" href="#menuUsers">
-                            <span><i class="fa-solid fa-users me-2"></i> Utilisateurs</span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </a>
-                        <div class="collapse" id="menuUsers">
-                            <ul class="nav flex-column sub-menu">
-                                <li class="nav-item">
-                                    <a href="{{ path('user_index') }}" class="nav-link">
-                                        <i class="fa-solid fa-users-gear me-2"></i> Gérer les utilisateurs
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-                    {% endif %}
-
-                    <li class="nav-item mb-2">
-                        <a href="{{ path('app_logout') }}" class="nav-link">
-                            <i class="fa-solid fa-right-from-bracket me-2"></i> Déconnexion
-                        </a>
-                    </li>
-
-                </ul>
-            </div>
-        </nav>
-        {% endif %}
-
-        <main>
-            {% block body %}{% endblock %}
-        </main>
-
-    </div>
-</div>
 
 {% if app.user %}
-<div id="notif-overlay" class="notif-overlay"></div>
+<!-- ===== NAVBAR ===== -->
+<nav class="bm-navbar">
+    <a href="{{ path('front_accueil') }}" class="bm-brand">
+        <i class="bi bi-tree-fill"></i>
+        BManager
+    </a>
 
-<div id="notif-panel" class="notif-panel">
-    <div class="notif-header">
-        <h3>Notifications</h3>
-        <button id="notif-close" class="notif-close">&times;</button>
+    <ul class="bm-nav-links">
+        <li>
+            <a href="{{ path('front_accueil') }}"
+               class="{{ app.request.attributes.get('_route') == 'front_accueil' ? 'active' : '' }}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+        </li>
+        <li>
+            <a href="{{ path('front_project_index') }}"
+               class="{{ app.request.attributes.get('_route') starts with 'front_project' ? 'active' : '' }}">
+                <i class="bi bi-folder2-open"></i> Projets
+            </a>
+        </li>
+        <li>
+            <a href="{{ path('front_tasks_index') }}"
+               class="{{ app.request.attributes.get('_route') starts with 'front_tasks' ? 'active' : '' }}">
+                <i class="bi bi-check2-square"></i> Mes tâches
+            </a>
+        </li>
+    </ul>
+
+    <div class="bm-spacer"></div>
+
+    <!-- Bouton notifications -->
+    <div class="position-relative" style="flex-shrink:0;">
+        <button class="bm-notif-btn" id="bm-notif-toggle" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="bm-notif-badge" id="bm-notif-badge"></span>
+        </button>
+
+        <!-- Panneau dropdown -->
+        <div class="bm-notif-dropdown" id="bm-notif-dropdown">
+            <div class="bm-notif-dropdown-header">
+                <h6><i class="bi bi-bell-fill me-1" style="color:var(--accent)"></i> Notifications</h6>
+                <button class="btn-close" id="bm-notif-close" style="font-size:0.7rem;"></button>
+            </div>
+            <div class="bm-notif-dropdown-body" id="bm-notif-body">
+                <div class="p-3 text-center" style="color:var(--text-muted);font-size:0.85rem;">Chargement…</div>
+            </div>
+            <div class="bm-notif-dropdown-footer">
+                <a href="{{ path('app_notification_index') }}">Voir toutes les notifications</a>
+            </div>
+        </div>
     </div>
 
-    <div id="notif-content" class="notif-content"></div>
-
-    <div class="notif-footer">
-        <span class="notif-read-all text-muted">Notifications désactivées</span>
+    <!-- Avatar + dropdown -->
+    <div class="dropdown" style="flex-shrink:0;">
+        <button class="bm-avatar-btn" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="bm-avatar">{{ app.user.name|slice(0,1)|upper }}</div>
+            <span>{{ app.user.name }}</span>
+            <i class="bi bi-chevron-down" style="font-size:0.7rem;"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+                <a class="dropdown-item" href="{{ path('app_profile') }}">
+                    <i class="bi bi-person-circle"></i> Mon profil
+                </a>
+            </li>
+            {% if is_granted('ROLE_ADMIN') %}
+            <li>
+                <a class="dropdown-item" href="{{ path('admin_project_index') }}">
+                    <i class="bi bi-shield-check text-warning"></i> Administration
+                </a>
+            </li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <a class="dropdown-item text-danger" href="{{ path('app_logout') }}">
+                    <i class="bi bi-box-arrow-right"></i> Déconnexion
+                </a>
+            </li>
+        </ul>
     </div>
-</div>
+</nav>
 {% endif %}
 
+<!-- ===== MAIN ===== -->
+<main class="bm-main">
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="bm-flash bm-flash-{{ type }}">
+                <i class="bi bi-{{ type == 'success' ? 'check-circle' : (type == 'danger' ? 'exclamation-triangle' : 'info-circle') }} me-1"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {% block body %}{% endblock %}
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-<script>
-    const darkModeToggle = document.querySelector('#switch input');
-    const darkModePref = localStorage.getItem('darkMode');
-
-    if (darkModePref === 'enabled') {
-        document.body.classList.add('dark-mode');
-        if (darkModeToggle) darkModeToggle.checked = true;
-    }
-
-    if (darkModeToggle) {
-        darkModeToggle.addEventListener('change', function() {
-            if (this.checked) {
-                document.body.classList.add('dark-mode');
-                localStorage.setItem('darkMode', 'enabled');
-            } else {
-                document.body.classList.remove('dark-mode');
-                localStorage.setItem('darkMode', 'disabled');
-            }
-        });
-    }
-</script>
 
 {% if app.user %}
 <script>
-    function checkNotifications() {
-        fetch("/notification/ajax/unread")
-            .then(response => response.text())
+(function () {
+    const toggle   = document.getElementById('bm-notif-toggle');
+    const panel    = document.getElementById('bm-notif-dropdown');
+    const closeBtn = document.getElementById('bm-notif-close');
+    const body     = document.getElementById('bm-notif-body');
+    const badge    = document.getElementById('bm-notif-badge');
+
+    function loadNotifs() {
+        fetch('/notification/ajax/unread')
+            .then(r => r.text())
             .then(html => {
-                const panel = document.querySelector(".notif-content");
-                if (panel) panel.innerHTML = html;
-
-                const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = html;
-                const count = tempDiv.querySelectorAll('.notif-item').length;
-
-                const badge = document.querySelector(".notif-badge");
+                if (body) body.innerHTML = html;
+                const count = document.querySelectorAll('#bm-notif-body .bm-notif-item').length;
                 if (badge) {
                     if (count > 0) {
                         badge.textContent = count;
-                        badge.style.display = "inline-block";
+                        badge.style.display = 'flex';
                     } else {
-                        badge.style.display = "none";
+                        badge.style.display = 'none';
                     }
                 }
             })
-            .catch(err => console.error("Erreur check notifs:", err));
+            .catch(() => {});
     }
 
-    document.addEventListener("DOMContentLoaded", checkNotifications);
-    setInterval(checkNotifications, 5000);
-</script>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const notifOpen = document.getElementById('notif-open');
-    const notifPanel = document.getElementById('notif-panel');
-    const notifOverlay = document.getElementById('notif-overlay');
-    const notifClose = document.getElementById('notif-close');
-    const notifContent = document.getElementById('notif-content');
-
-    notifOpen.addEventListener('click', function (e) {
-        e.preventDefault();
-        notifPanel.classList.add('open');
-        notifOverlay.classList.add('active');
-
-        fetch('/notification/ajax/unread')
-            .then(response => response.text())
-            .then(html => {
-                notifContent.innerHTML = html;
-            });
+    if (toggle) {
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            panel.classList.toggle('open');
+            if (panel.classList.contains('open')) loadNotifs();
+        });
+    }
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function () { panel.classList.remove('open'); });
+    }
+    document.addEventListener('click', function (e) {
+        if (panel && !panel.contains(e.target) && e.target !== toggle) {
+            panel.classList.remove('open');
+        }
     });
 
-    notifClose.addEventListener('click', function () {
-        notifPanel.classList.remove('open');
-        notifOverlay.classList.remove('active');
-    });
-
-    notifOverlay.addEventListener('click', function () {
-        notifPanel.classList.remove('open');
-        notifOverlay.classList.remove('active');
-    });
-});
+    loadNotifs();
+    setInterval(loadNotifs, 10000);
+})();
 </script>
 {% endif %}
+
+{% block javascripts %}{% endblock %}
 
 </body>
 </html>

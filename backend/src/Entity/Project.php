@@ -8,6 +8,14 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Entité Project – représente un projet de l'application.
+ *
+ * Conformément au MCD (relation "Participer") :
+ * - Un projet peut avoir plusieurs membres (ManyToMany avec User, table project_members).
+ * - Un projet contient plusieurs tâches (OneToMany avec Tasks).
+ * - La suppression du projet entraîne la suppression de ses tâches (orphanRemoval).
+ */
 #[ORM\Entity(repositoryClass: ProjectRepository::class)]
 class Project
 {
@@ -25,9 +33,22 @@ class Project
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $project_createdAt = null;
 
+    /**
+     * Tâches appartenant à ce projet (relation "Appartenir" du MCD).
+     * orphanRemoval: true signifie qu'une tâche sans projet sera supprimée.
+     *
+     * @var Collection<int, Tasks>
+     */
     #[ORM\OneToMany(targetEntity: Tasks::class, mappedBy: 'task_project', orphanRemoval: true)]
     private Collection $tasks;
 
+    /**
+     * Membres du projet (relation "Participer" du MCD).
+     * ManyToMany avec User – le côté propriétaire est ici (inversedBy sur User).
+     * Table de jointure : project_members.
+     *
+     * @var Collection<int, User>
+     */
     #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'projects')]
     #[ORM\JoinTable(name: 'project_members')]
     private Collection $users;
@@ -77,6 +98,9 @@ class Project
         return $this;
     }
 
+    /**
+     * @return Collection<int, Tasks>
+     */
     public function getTasks(): Collection
     {
         return $this->tasks;
@@ -101,6 +125,9 @@ class Project
         return $this;
     }
 
+    /**
+     * @return Collection<int, User>
+     */
     public function getUsers(): Collection
     {
         return $this->users;

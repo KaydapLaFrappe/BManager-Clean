@@ -1,51 +1,22 @@
-{% extends 'base_front.html.twig' %}
+{% extends 'base_admin.html.twig' %}
 
-{% block title %}Modifier l'utilisateur{% endblock %}
+{% block title %}Modifier {{ user.name }} — Admin{% endblock %}
 
 {% block body %}
-<div class="users-page-wrapper">
-    
-    <!-- Header de la page -->
-    <div class="page-header-modern">
-        <div class="header-content">
-            <div class="header-title-section">
-                <h1 class="modern-title">
-                    <i class="fa-solid fa-user-pen"></i>
-                    Modifier l'utilisateur
-                </h1>
-                <p class="header-subtitle">Modifiez les informations de {{ user.name }}</p>
-            </div>
-            <div class="header-actions">
-                <a href="{{ path('user_index') }}" class="btn-glass btn-secondary">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    Retour
-                </a>
-            </div>
-        </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title"><i class="bi bi-person-gear me-2" style="color:var(--accent);"></i>Modifier l'utilisateur</h1>
+        <p style="margin:0.25rem 0 0;color:var(--text-muted);font-size:0.9rem;">{{ user.name }}</p>
     </div>
-
-    <!-- Formulaire -->
-    <div class="users-table-wrapper">
-        <div class="form-card">
-            <div class="form-header">
-                <h2 class="form-title">
-                    <i class="fa-solid fa-file-pen"></i>
-                    Informations de l'utilisateur
-                </h2>
-            </div>
-            
-            <div class="form-body">
-                {{ include('user/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
-            </div>
-
-            <div class="form-footer">
-                <a href="{{ path('user_index') }}" class="btn-glass btn-secondary">
-                    <i class="fa-solid fa-times"></i>
-                    Annuler
-                </a>
-                {{ include('user/_delete_form.html.twig') }}
-            </div>
-        </div>
+    <div class="d-flex gap-2">
+        {{ include('user/_delete_form.html.twig') }}
+        <a href="{{ path('user_index') }}" class="btn-bm-ghost">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
     </div>
+</div>
+
+<div class="bm-card" style="max-width:640px;">
+    {{ include('user/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
 </div>
 {% endblock %}

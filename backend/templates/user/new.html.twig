@@ -1,50 +1,19 @@
-{% extends 'base_front.html.twig' %}
+{% extends 'base_admin.html.twig' %}
 
-{% block title %}Nouvel utilisateur{% endblock %}
+{% block title %}Nouvel utilisateur — Admin{% endblock %}
 
 {% block body %}
-<div class="users-page-wrapper">
-    
-    <!-- Header de la page -->
-    <div class="page-header-modern">
-        <div class="header-content">
-            <div class="header-title-section">
-                <h1 class="modern-title">
-                    <i class="fa-solid fa-user-plus"></i>
-                    Créer un nouvel utilisateur
-                </h1>
-                <p class="header-subtitle">Ajoutez un nouvel utilisateur au système</p>
-            </div>
-            <div class="header-actions">
-                <a href="{{ path('user_index') }}" class="btn-glass btn-secondary">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    Retour
-                </a>
-            </div>
-        </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title"><i class="bi bi-person-plus me-2" style="color:var(--accent);"></i>Nouvel utilisateur</h1>
+        <p style="margin:0.25rem 0 0;color:var(--text-muted);font-size:0.9rem;">Ajouter un utilisateur au système</p>
     </div>
+    <a href="{{ path('user_index') }}" class="btn-bm-ghost">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>
 
-    <!-- Formulaire -->
-    <div class="users-table-wrapper">
-        <div class="form-card">
-            <div class="form-header">
-                <h2 class="form-title">
-                    <i class="fa-solid fa-file-pen"></i>
-                    Informations de l'utilisateur
-                </h2>
-            </div>
-            
-            <div class="form-body">
-                {{ include('user/_form.html.twig') }}
-            </div>
-
-            <div class="form-footer">
-                <a href="{{ path('user_index') }}" class="btn-glass btn-secondary">
-                    <i class="fa-solid fa-times"></i>
-                    Annuler
-                </a>
-            </div>
-        </div>
-    </div>
+<div class="bm-card" style="max-width:640px;">
+    {{ include('user/_form.html.twig', {'button_label': 'Créer l\'utilisateur'}) }}
 </div>
 {% endblock %}

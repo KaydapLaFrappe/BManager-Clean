@@ -17,7 +17,7 @@ final class ThController extends AbstractController
     #[Route(name: 'th_index', methods: ['GET'])]
     public function index(ThRepository $thRepository): Response
     {
-        return $this->render('th/index.html.twig', [
+        return $this->render('admin/th/index.html.twig', [
             'ths' => $thRepository->findAll(),
         ]);
     }
@@ -33,10 +33,10 @@ final class ThController extends AbstractController
             $entityManager->persist($th);
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_th_index', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('th_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('th/new.html.twig', [
+        return $this->render('admin/th/new.html.twig', [
             'th' => $th,
             'form' => $form,
         ]);
@@ -45,7 +45,7 @@ final class ThController extends AbstractController
     #[Route('/{id}', name: 'app_th_show', methods: ['GET'])]
     public function show(Th $th): Response
     {
-        return $this->render('th/show.html.twig', [
+        return $this->render('admin/th/show.html.twig', [
             'th' => $th,
         ]);
     }
@@ -59,10 +59,10 @@ final class ThController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_th_index', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('th_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('th/edit.html.twig', [
+        return $this->render('admin/th/edit.html.twig', [
             'th' => $th,
             'form' => $form,
         ]);
@@ -76,6 +76,6 @@ final class ThController extends AbstractController
             $entityManager->flush();
         }
 
-        return $this->redirectToRoute('app_th_index', [], Response::HTTP_SEE_OTHER);
+        return $this->redirectToRoute('th_index', [], Response::HTTP_SEE_OTHER);
     }
 }

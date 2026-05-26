@@ -1,64 +1,64 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Liste des projets{% endblock %}
+{% block title %}Projets — Admin{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 text-primary">Liste des projets</h1>
-        <a href="{{ path('admin_project_new') }}" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Nouveau projet
-        </a>
-    </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-folder2 me-2" style="color:var(--accent);"></i>Projets</h1>
+    <a href="{{ path('admin_project_new') }}" class="btn-bm-primary">
+        <i class="bi bi-plus-lg"></i> Nouveau projet
+    </a>
+</div>
 
+<div class="bm-card">
     <div class="table-responsive">
-        <table class="table table-hover align-middle shadow-sm">
-            <thead class="table-dark">
+        <table class="bm-table">
+            <thead>
                 <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Nom</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Créé le</th>
-                    <th scope="col">Tâches</th>
-                    <th scope="col">Actions</th>
+                    <th>#</th>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th>Créé le</th>
+                    <th>Membres</th>
+                    <th>Tâches</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
             {% for project in projects %}
                 <tr>
-                    <td>{{ project.id }}</td>
-                    <td>{{ project.projectName }}</td>
-                    <td>{{ project.projectDesc }}</td>
-                    <td>{{ project.projectCreatedAt ? project.projectCreatedAt|date('d/m/Y') : '' }}</td>
+                    <td style="color:var(--text-muted);font-size:0.82rem;">{{ project.id }}</td>
+                    <td><strong>{{ project.projectName }}</strong></td>
+                    <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ project.projectDesc }}</td>
+                    <td>{{ project.projectCreatedAt ? project.projectCreatedAt|date('d/m/Y') : '—' }}</td>
                     <td>
-                        {% if project.getTasks() is not empty %}
-                            <ul class="mb-0">
-                                {% for task in project.getTasks() %}
-                                    <li>
-                                        {{ task.taskTitle }}
-                                        {% if task.taskDueDate %}
-                                            ({{ task.taskDueDate|date('d/m/Y') }})
-                                        {% endif %}
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                        {% else %}
-                            <span class="text-muted">Aucune tâche</span>
-                        {% endif %}
+                        <span style="background:var(--bg);border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:50px;font-size:0.8rem;font-weight:600;">
+                            {{ project.users|length }}
+                        </span>
                     </td>
                     <td>
-                        <a href="{{ path('admin_project_show', {'id': project.id}) }}" class="btn btn-sm btn-outline-info me-2">
-                            <i class="bi bi-eye"></i> Voir
-                        </a>
-                        <a href="{{ path('admin_project_edit', {'id': project.id}) }}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-pencil"></i> Modifier
-                        </a>
-                        {{ include('admin/project/_delete_form.html.twig') }}
+                        <span style="background:var(--bg);border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:50px;font-size:0.8rem;font-weight:600;">
+                            {{ project.tasks|length }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{{ path('admin_project_show', {'id': project.id}) }}" class="btn-bm-ghost" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('admin_project_edit', {'id': project.id}) }}" class="btn-bm-outline" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {{ include('admin/project/_delete_form.html.twig') }}
+                        </div>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="6" class="text-center text-muted">Aucun projet trouvé</td>
+                    <td colspan="7" class="text-center py-4" style="color:var(--text-muted);">
+                        <i class="bi bi-folder2-open" style="font-size:2rem;display:block;margin-bottom:0.5rem;opacity:0.4;"></i>
+                        Aucun projet trouvé
+                    </td>
                 </tr>
             {% endfor %}
             </tbody>

@@ -7,6 +7,15 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Entité Priority – représente le niveau de priorité d'une tâche
+ * (ex : "Faible", "Moyenne", "Haute", "Critique").
+ *
+ * Conformément au MCD, chaque priorité possède :
+ * - un nom (priority_name)
+ * - une couleur Bootstrap pour l'affichage (couleur)
+ * - un niveau numérique pour le tri (niveau : 1 = faible, 4 = critique par exemple)
+ */
 #[ORM\Entity(repositoryClass: PriorityRepository::class)]
 class Priority
 {
@@ -19,6 +28,25 @@ class Priority
     private ?string $priority_name = null;
 
     /**
+     * Couleur Bootstrap associée à la priorité.
+     * Exemples : 'secondary' (faible), 'warning' (moyenne), 'danger' (haute), 'dark' (critique).
+     * Utilisée dans les templates Twig pour colorier les badges de priorité.
+     */
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $couleur = null;
+
+    /**
+     * Niveau numérique permettant de trier les priorités.
+     * Plus le niveau est élevé, plus la priorité est haute.
+     * Ex : 1 = Faible, 2 = Moyenne, 3 = Haute, 4 = Critique.
+     */
+    #[ORM\Column(nullable: true)]
+    private ?int $niveau = null;
+
+    /**
+     * Liste des tâches ayant cette priorité.
+     * OneToMany : une priorité peut être appliquée à plusieurs tâches.
+     *
      * @var Collection<int, Tasks>
      */
     #[ORM\OneToMany(targetEntity: Tasks::class, mappedBy: 'task_priority')]
@@ -46,6 +74,30 @@ class Priority
         return $this;
     }
 
+    public function getCouleur(): ?string
+    {
+        return $this->couleur;
+    }
+
+    public function setCouleur(?string $couleur): static
+    {
+        $this->couleur = $couleur;
+
+        return $this;
+    }
+
+    public function getNiveau(): ?int
+    {
+        return $this->niveau;
+    }
+
+    public function setNiveau(?int $niveau): static
+    {
+        $this->niveau = $niveau;
+
+        return $this;
+    }
+
     /**
      * @return Collection<int, Tasks>
      */
@@ -67,7 +119,7 @@ class Priority
     public function removeTask(Tasks $task): static
     {
         if ($this->tasks->removeElement($task)) {
-            // set the owning side to null (unless already changed)
+            // On remet le côté propriétaire à null si c'est encore cette priorité
             if ($task->getTaskPriority() === $this) {
                 $task->setTaskPriority(null);
             }

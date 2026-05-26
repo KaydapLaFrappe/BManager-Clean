@@ -8,6 +8,19 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Entité Tasks – représente une tâche du projet.
+ *
+ * Conformément au MCD :
+ * - Appartient à un Project (ManyToOne → "Appartenir")
+ * - Est assignée à des Users (ManyToMany → "Travailler", table user_tasks)
+ * - A une Priority (ManyToOne → "Asso S")
+ * - A un Status (ManyToOne → "Etre")
+ * - Possède un historique de modifications via Th (OneToMany)
+ *
+ * Le champ `position` a été supprimé car absent du MCD.
+ * Le champ `task_lastChange` est mis à jour automatiquement via la méthode touch().
+ */
 #[ORM\Entity(repositoryClass: TasksRepository::class)]
 class Tasks
 {
@@ -28,27 +41,55 @@ class Tasks
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $task_createdAt = null;
 
+    /**
+     * Date de dernière modification de la tâche.
+     * Mise à jour automatiquement via la méthode privée touch()
+     * à chaque modification de titre, description, priorité, statut, projet ou assignés.
+     */
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $task_lastChange = null;
 
+    /**
+     * ManyToOne vers Priority (relation "Asso S" du MCD).
+     * La priorité est optionnelle (nullable).
+     */
     #[ORM\ManyToOne(inversedBy: 'tasks')]
     private ?Priority $task_priority = null;
 
+    /**
+     * ManyToOne vers Status (relation "Etre" du MCD).
+     * Le statut est optionnel (nullable), un défaut est appliqué à la création.
+     */
     #[ORM\ManyToOne(inversedBy: 'tasks')]
     private ?Status $task_status = null;
 
+    /**
+     * ManyToOne vers Project (relation "Appartenir" du MCD).
+     * Une tâche appartient obligatoirement à un projet (non nullable).
+     */
     #[ORM\ManyToOne(inversedBy: 'tasks')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Project $task_project = null;
 
+    /**
+     * ManyToMany avec User (relation "Travailler" du MCD).
+     * Le côté propriétaire est User (mappedBy ici sur Tasks).
+     * Table de jointure : user_tasks.
+     *
+     * @var Collection<int, User>
+     */
     #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'tasks')]
     private Collection $users;
 
+    /**
+     * OneToMany vers Th (historique des modifications).
+     * cascade: ['persist', 'remove'] : les entrées d'historique sont
+     * supprimées automatiquement avec la tâche.
+     *
+     * @var Collection<int, Th>
+     */
     #[ORM\OneToMany(mappedBy: 'task', targetEntity: Th::class, cascade: ['persist', 'remove'])]
     private Collection $history;
-
-    #[ORM\Column]
-    private int $position = 0;
 
     public function __construct()
     {
@@ -157,6 +198,9 @@ class Tasks
         return $this;
     }
 
+    /**
+     * @return Collection<int, User>
+     */
     public function getUsers(): Collection
     {
         return $this->users;
@@ -181,6 +225,9 @@ class Tasks
         return $this;
     }
 
+    /**
+     * @return Collection<int, Th>
+     */
     public function getHistory(): Collection
     {
         return $this->history;
@@ -205,17 +252,10 @@ class Tasks
         return $this;
     }
 
-    public function getPosition(): int
-    {
-        return $this->position;
-    }
-
-    public function setPosition(int $position): static
-    {
-        $this->position = $position;
-        return $this;
-    }
-
+    /**
+     * Retourne true si la tâche est en retard (date d'échéance dépassée et non terminée).
+     * Utilisé dans les templates Twig pour afficher un indicateur visuel.
+     */
     public function isLate(): bool
     {
         if (!$this->task_dueDate) {
@@ -230,6 +270,10 @@ class Tasks
         return $this->task_dueDate < $now && !$isTerminee;
     }
 
+    /**
+     * Met à jour task_lastChange à maintenant.
+     * Appelée automatiquement par les setters qui modifient des données métier.
+     */
     private function touch(): void
     {
         $this->task_lastChange = new \DateTimeImmutable();

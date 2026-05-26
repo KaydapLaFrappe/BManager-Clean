@@ -17,7 +17,7 @@ final class PriorityController extends AbstractController
     #[Route(name: 'app_priority_index', methods: ['GET'])]
     public function index(PriorityRepository $priorityRepository): Response
     {
-        return $this->render('priority/index.html.twig', [
+        return $this->render('admin/priority/index.html.twig', [
             'priorities' => $priorityRepository->findAll(),
         ]);
     }
@@ -36,7 +36,7 @@ final class PriorityController extends AbstractController
             return $this->redirectToRoute('app_priority_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('priority/new.html.twig', [
+        return $this->render('admin/priority/new.html.twig', [
             'priority' => $priority,
             'form' => $form,
         ]);
@@ -45,7 +45,7 @@ final class PriorityController extends AbstractController
     #[Route('/{id}', name: 'app_priority_show', methods: ['GET'])]
     public function show(Priority $priority): Response
     {
-        return $this->render('priority/show.html.twig', [
+        return $this->render('admin/priority/show.html.twig', [
             'priority' => $priority,
         ]);
     }
@@ -62,7 +62,7 @@ final class PriorityController extends AbstractController
             return $this->redirectToRoute('app_priority_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('priority/edit.html.twig', [
+        return $this->render('admin/priority/edit.html.twig', [
             'priority' => $priority,
             'form' => $form,
         ]);

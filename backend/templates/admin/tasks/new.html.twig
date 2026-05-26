@@ -1,21 +1,19 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Nouvelle tâche{% endblock %}
+{% block title %}Nouvelle tâche — Admin{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-success text-white">
-            <h1 class="h4 mb-0">Créer une nouvelle tâche</h1>
-        </div>
-        <div class="card-body">
-            {{ include('admin/tasks/_form.html.twig') }}
-        </div>
-        <div class="card-footer">
-            <a href="{{ path('admin_tasks_index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour à la liste
-            </a>
-        </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title"><i class="bi bi-plus-square me-2" style="color:var(--accent);"></i>Nouvelle tâche</h1>
+        <p style="margin:0.25rem 0 0;color:var(--text-muted);font-size:0.9rem;">Créer une nouvelle tâche dans l'application</p>
     </div>
+    <a href="{{ path('admin_tasks_index') }}" class="btn-bm-ghost">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="bm-card" style="max-width:640px;">
+    {{ include('admin/tasks/_form.html.twig', {'button_label': 'Créer la tâche'}) }}
 </div>
 {% endblock %}

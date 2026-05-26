@@ -1,42 +1,55 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Liste des rôles{% endblock %}
+{% block title %}Rôles — Admin{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 text-primary">Liste des rôles</h1>
-        <a href="{{ path('app_role_new') }}" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Nouveau rôle
-        </a>
-    </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-shield me-2" style="color:var(--accent);"></i>Rôles</h1>
+    <a href="{{ path('app_role_new') }}" class="btn-bm-primary">
+        <i class="bi bi-plus-lg"></i> Nouveau rôle
+    </a>
+</div>
 
+<div class="bm-card">
     <div class="table-responsive">
-        <table class="table table-hover align-middle shadow-sm">
-            <thead class="table-dark">
+        <table class="bm-table">
+            <thead>
                 <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Nom</th>
-                    <th scope="col">Actions</th>
+                    <th>#</th>
+                    <th>Nom du rôle</th>
+                    <th>Utilisateurs</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
             {% for role in roles %}
                 <tr>
-                    <td>{{ role.id }}</td>
-                    <td>{{ role.roleName }}</td>
+                    <td style="color:var(--text-muted);font-size:0.82rem;">{{ role.id }}</td>
                     <td>
-                        <a href="{{ path('app_role_show', {'id': role.id}) }}" class="btn btn-sm btn-outline-info me-2">
-                            <i class="bi bi-eye"></i> Voir
-                        </a>
-                        <a href="{{ path('app_role_edit', {'id': role.id}) }}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-pencil"></i> Modifier
-                        </a>
+                        <span style="background:#f0fdf4;border:1px solid #d1fae5;padding:0.25rem 0.7rem;border-radius:50px;font-size:0.82rem;font-weight:600;color:#059669;font-family:monospace;">
+                            {{ role.roleNom }}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="background:var(--bg);border:1px solid var(--border);padding:0.2rem 0.6rem;border-radius:50px;font-size:0.8rem;font-weight:600;">
+                            {{ role.users|length }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{{ path('app_role_show', {'id': role.id}) }}" class="btn-bm-ghost" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_role_edit', {'id': role.id}) }}" class="btn-bm-outline" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {{ include('admin/role/_delete_form.html.twig') }}
+                        </div>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="3" class="text-center text-muted">Aucun rôle trouvé</td>
+                    <td colspan="4" class="text-center py-4" style="color:var(--text-muted);">Aucun rôle trouvé</td>
                 </tr>
             {% endfor %}
             </tbody>

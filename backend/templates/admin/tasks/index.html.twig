@@ -1,57 +1,78 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Liste des tâches{% endblock %}
+{% block title %}Tâches — Admin{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 text-primary">Liste des tâches</h1>
-        <a href="{{ path('admin_tasks_new') }}" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> Nouvelle tâche
-        </a>
-    </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-list-check me-2" style="color:var(--accent);"></i>Tâches</h1>
+    <a href="{{ path('admin_tasks_new') }}" class="btn-bm-primary">
+        <i class="bi bi-plus-lg"></i> Nouvelle tâche
+    </a>
+</div>
 
+<div class="bm-card">
     <div class="table-responsive">
-        <table class="table table-hover align-middle shadow-sm">
-            <thead class="table-dark">
+        <table class="bm-table">
+            <thead>
                 <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Titre</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Échéance</th>
-                    <th scope="col">Créée le</th>
-                    <th scope="col">Dernière modification</th>
-                    <th scope="col">Priorité</th>
-                    <th scope="col">Statut</th>
-                    <th scope="col">Projet</th>
-                    <th scope="col">Actions</th>
+                    <th>#</th>
+                    <th>Titre</th>
+                    <th>Projet</th>
+                    <th>Échéance</th>
+                    <th>Statut</th>
+                    <th>Priorité</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
             {% for task in tasks %}
                 <tr>
-                    <td>{{ task.id }}</td>
-                    <td>{{ task.taskTitle }}</td>
-                    <td>{{ task.taskDesc }}</td>
-                    <td>{{ task.taskDueDate ? task.taskDueDate|date('Y-m-d') : '' }}</td>
-                    <td>{{ task.taskCreatedAt ? task.taskCreatedAt|date('Y-m-d') : '' }}</td>
-                    <td>{{ task.taskLastChange ? task.taskLastChange|date('Y-m-d') : '' }}</td>
-                    <td>{{ task.getTaskPriority().getPriorityName() }}</td>
-                    <td>{{ task.getTaskStatus().getStatusName() }}</td>
-                    <td>{{ task.getTaskProject().getProjectName() }}</td>
+                    <td style="color:var(--text-muted);font-size:0.82rem;">{{ task.id }}</td>
+                    <td><strong>{{ task.taskTitle }}</strong></td>
+                    <td style="font-size:0.85rem;color:var(--text-muted);">{{ task.taskProject ? task.taskProject.projectName : '—' }}</td>
                     <td>
-                        <a href="{{ path('admin_tasks_show', {'id': task.id}) }}" class="btn btn-sm btn-outline-info me-2">
-                            <i class="bi bi-eye"></i> Voir
-                        </a>
-                        <a href="{{ path('admin_tasks_edit', {'id': task.id}) }}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-pencil"></i> Modifier
-                        </a>
-                        {{ include('admin/tasks/_delete_form.html.twig') }}
+                        {% if task.taskDueDate %}
+                            <span style="font-size:0.85rem;{% if task.isLate %}color:#b91c1c;font-weight:600;{% endif %}">
+                                {{ task.taskDueDate|date('d/m/Y') }}
+                                {% if task.isLate %}<i class="bi bi-exclamation-circle ms-1"></i>{% endif %}
+                            </span>
+                        {% else %}
+                            <span style="color:var(--text-muted);">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if task.taskStatus %}
+                            {% set s = task.taskStatus.statusName %}
+                            {% if s == 'En cours' %}
+                                <span class="badge-status badge-en-cours"><i class="bi bi-play-circle"></i>{{ s }}</span>
+                            {% elseif s == 'Terminée' %}
+                                <span class="badge-status badge-terminee"><i class="bi bi-check-circle"></i>{{ s }}</span>
+                            {% elseif s == 'En retard' %}
+                                <span class="badge-status badge-en-retard"><i class="bi bi-exclamation-circle"></i>{{ s }}</span>
+                            {% else %}
+                                <span class="badge-status badge-en-attente"><i class="bi bi-pause-circle"></i>{{ s }}</span>
+                            {% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ task.taskPriority ? task.taskPriority.priorityName : '—' }}</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{{ path('admin_tasks_show', {'id': task.id}) }}" class="btn-bm-ghost" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('admin_tasks_edit', {'id': task.id}) }}" class="btn-bm-outline" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {{ include('admin/tasks/_delete_form.html.twig') }}
+                        </div>
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="10" class="text-center text-muted">Aucune tâche trouvée</td>
+                    <td colspan="7" class="text-center py-4" style="color:var(--text-muted);">
+                        <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:0.5rem;opacity:0.4;"></i>
+                        Aucune tâche trouvée
+                    </td>
                 </tr>
             {% endfor %}
             </tbody>

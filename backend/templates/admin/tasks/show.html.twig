@@ -1,66 +1,50 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Détails de la tâche{% endblock %}
+{% block title %}Tâche — {{ task.taskTitle }}{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-info text-white">
-            <h1 class="h4 mb-0">Détails de la tâche</h1>
-        </div>
-        <div class="card-body">
-            <table class="table table-striped table-hover align-middle">
-                <tbody>
-                    <tr>
-                        <th scope="row">ID</th>
-                        <td>{{ task.id }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Titre</th>
-                        <td>{{ task.taskTitle }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Description</th>
-                        <td>{{ task.taskDesc }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Échéance</th>
-                        <td>{{ task.taskDueDate ? task.taskDueDate|date('Y-m-d') : '' }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Créée le</th>
-                        <td>{{ task.taskCreatedAt ? task.taskCreatedAt|date('Y-m-d') : '' }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Dernière modification</th>
-                        <td>{{ task.taskLastChange ? task.taskLastChange|date('Y-m-d') : '' }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Priorité</th>
-                        <td>{{ task.getTaskPriority().getPriorityName() }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Statut</th>
-                        <td>{{ task.getTaskStatus().getStatusName() }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Projet</th>
-                        <td>{{ task.getTaskProject().getProjectName() }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer d-flex justify-content-between">
-            <a href="{{ path('admin_tasks_index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour à la liste
-            </a>
-            <div>
-                <a href="{{ path('admin_tasks_edit', {'id': task.id}) }}" class="btn btn-outline-primary me-2">
-                    <i class="bi bi-pencil"></i> Modifier
-                </a>
-                {{ include('admin/tasks/_delete_form.html.twig') }}
-            </div>
-        </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-check2-square me-2" style="color:var(--accent);"></i>{{ task.taskTitle }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('admin_tasks_edit', {'id': task.id}) }}" class="btn-bm-outline">
+            <i class="bi bi-pencil"></i> Modifier
+        </a>
+        {{ include('admin/tasks/_delete_form.html.twig') }}
+        <a href="{{ path('admin_tasks_index') }}" class="btn-bm-ghost">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
     </div>
+</div>
+
+<div class="bm-card" style="max-width:640px;">
+    <h2 style="font-size:1rem;font-weight:600;margin-bottom:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">Détails</h2>
+    <dl style="display:grid;grid-template-columns:180px 1fr;gap:0.75rem 1rem;margin:0;">
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">ID</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ task.id }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Titre</dt>
+        <dd style="margin:0;font-size:0.9rem;font-weight:600;">{{ task.taskTitle }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Description</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ task.taskDesc ?: '—' }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Échéance</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ task.taskDueDate ? task.taskDueDate|date('d/m/Y') : '—' }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Créée le</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ task.taskCreatedAt ? task.taskCreatedAt|date('d/m/Y') : '—' }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Dernière modif.</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ task.taskLastChange ? task.taskLastChange|date('d/m/Y') : '—' }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Projet</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ task.taskProject ? task.taskProject.projectName : '—' }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Statut</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ task.taskStatus ? task.taskStatus.statusName : '—' }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Priorité</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ task.taskPriority ? task.taskPriority.priorityName : '—' }}</dd>
+    </dl>
 </div>
 {% endblock %}

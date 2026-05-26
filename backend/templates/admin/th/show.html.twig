@@ -1,43 +1,34 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Détails Th{% endblock %}
+{% block title %}Historique #{{ th.id }}{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-info text-white">
-            <h1 class="h4 mb-0">Détails Th</h1>
-        </div>
-        <div class="card-body">
-            <table class="table table-striped table-hover align-middle">
-                <tbody>
-                    <tr>
-                        <th scope="row">ID</th>
-                        <td>{{ th.id }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Changelog</th>
-                        <td>{{ th.thChangelog }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Mis à jour le</th>
-                        <td>{{ th.thUpdatedAt ? th.thUpdatedAt|date('Y-m-d') : '' }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer d-flex justify-content-between">
-            <a href="{{ path('app_th_index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour à la liste
-            </a>
-            <div>
-                <a href="{{ path('app_th_edit', {'id': th.id}) }}" class="btn btn-outline-primary me-2">
-                    <i class="bi bi-pencil"></i> Modifier
-                </a>
-                {{ include('th/_delete_form.html.twig') }}
-            </div>
-        </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-clock-history me-2" style="color:var(--accent);"></i>Historique #{{ th.id }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_th_edit', {'id': th.id}) }}" class="btn-bm-outline">
+            <i class="bi bi-pencil"></i> Modifier
+        </a>
+        {{ include('admin/th/_delete_form.html.twig') }}
+        <a href="{{ path('th_index') }}" class="btn-bm-ghost">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
     </div>
 </div>
-{% endblock %}
 
+<div class="bm-card" style="max-width:640px;">
+    <dl style="display:grid;grid-template-columns:160px 1fr;gap:0.75rem 1rem;margin:0;">
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">ID</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ th.id }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Tâche</dt>
+        <dd style="margin:0;font-size:0.9rem;font-weight:600;">{{ th.task ? th.task.taskTitle : '—' }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Changelog</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ th.thChangelog ?: '—' }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Mis à jour le</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ th.thUpdatedAt ? th.thUpdatedAt|date('d/m/Y H:i') : '—' }}</dd>
+    </dl>
+</div>
+{% endblock %}

@@ -15,15 +15,15 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted('ROLE_USER')]
 #[Route('/front/tasks')]
 final class TasksController extends AbstractController
 {
     #[Route('/project/{id}', name: 'front_tasks_by_project', methods: ['GET'])]
     public function byProject(Project $project, TasksRepository $tasksRepository): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
         if (!$project->getUsers()->contains($this->getUser())) {
             throw $this->createAccessDeniedException('Accès refusé.');
         }
@@ -50,8 +50,6 @@ final class TasksController extends AbstractController
         TaskHistoryService $history,
         NotificationService $notificationService
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
         $project = $em->getRepository(Project::class)->find($projectId);
 
         if (!$project) {
@@ -136,8 +134,6 @@ final class TasksController extends AbstractController
     #[Route('/show/{id}', name: 'front_tasks_show', methods: ['GET'])]
     public function show(Tasks $task): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
         if (!$task->getTaskProject()->getUsers()->contains($this->getUser())) {
             throw $this->createAccessDeniedException('Accès refusé.');
         }
@@ -153,8 +149,6 @@ final class TasksController extends AbstractController
         TaskHistoryService $history,
         NotificationService $notificationService
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
         if (!$task->getTaskProject()->getUsers()->contains($this->getUser())) {
             throw $this->createAccessDeniedException('Accès refusé.');
         }
@@ -211,8 +205,6 @@ final class TasksController extends AbstractController
     #[Route('/{id}/delete', name: 'front_tasks_delete', methods: ['POST'])]
     public function delete(Request $request, Tasks $task, EntityManagerInterface $em, TaskHistoryService $history): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-
         if (!$task->getTaskProject()->getUsers()->contains($this->getUser())) {
             throw $this->createAccessDeniedException('Accès refusé.');
         }

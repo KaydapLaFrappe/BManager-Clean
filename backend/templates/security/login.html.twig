@@ -1,46 +1,85 @@
 {% extends 'security/login_layout.html.twig' %}
 
-{% block title %}Connexion{% endblock %}
+{% block title %}Connexion — BManager{% endblock %}
 
 {% block body %}
-<div class="login-wrapper">
-    <div class="card">
-        <div class="card2">
-            <form method="post" class="form">
+<div style="width:100%;max-width:420px;">
 
-                <h1 id="heading">Connecte toi</h1>
-
-                {% if error %}
-                    <div style="color: #ff6b6b; font-size: 14px; text-align: center;">
-                        {{ error.messageKey|trans(error.messageData, 'security') }}
-                    </div>
-                {% endif %}
-
-                <div class="field">
-                    <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm2 0v10h12V5H4zm3 2a1 1 0 100 2h6a1 1 0 100-2H7z" />
-                    </svg>
-                    <input type="email" name="email" class="input-field" placeholder="Email" value="{{ last_username }}" required autofocus>
-                </div>
-
-                <div class="field">
-                    <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M5 8a5 5 0 1110 0v2a2 2 0 012 2v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4a2 2 0 012-2V8zm8 0a3 3 0 00-6 0v2h6V8z" clip-rule="evenodd" />
-                    </svg>
-                    <input type="password" name="password" class="input-field" placeholder="Mot de passe" required>
-                </div>
-
-                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-                
-
-                <div class="btn" style="justify-content: center; gap: 1em; margin-top: 2em;">
-                    <button type="submit" class="button">Se Connecter</button>
-                    <a href="{{ path('app_register') }}" class="button">S'inscrire</a>
-                </div>        
-
-            </form>
+    <!-- Logo -->
+    <div class="text-center mb-4">
+        <div style="display:inline-flex;align-items:center;gap:0.5rem;font-weight:700;font-size:1.6rem;color:var(--accent);">
+            <i class="bi bi-tree-fill" style="font-size:1.8rem;"></i>
+            BManager
         </div>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-top:0.4rem;">Gestion de projets & tâches</p>
+    </div>
+
+    <!-- Card -->
+    <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:0 4px 24px rgba(0,0,0,0.07);padding:2rem;">
+
+        <h1 style="font-size:1.3rem;font-weight:700;color:var(--text);margin:0 0 1.5rem;">Connexion</h1>
+
+        {% if error %}
+            <div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;color:var(--danger);padding:0.75rem 1rem;font-size:0.88rem;margin-bottom:1rem;">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                {{ error.messageKey|trans(error.messageData, 'security') }}
+            </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            <div class="mb-3">
+                <label for="email" style="font-size:0.88rem;font-weight:500;color:var(--text);display:block;margin-bottom:0.35rem;">
+                    <i class="bi bi-envelope me-1" style="color:var(--accent);"></i> Adresse email
+                </label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ last_username }}"
+                    required
+                    autofocus
+                    autocomplete="email"
+                    placeholder="vous@exemple.com"
+                    style="width:100%;border:1px solid var(--border);border-radius:var(--radius-btn);padding:0.6rem 0.85rem;font-size:0.9rem;color:var(--text);background:var(--bg);outline:none;font-family:inherit;transition:border-color 0.15s,box-shadow 0.15s;"
+                    onfocus="this.style.borderColor='var(--accent)';this.style.boxShadow='0 0 0 3px rgba(5,150,105,0.15)'"
+                    onblur="this.style.borderColor='var(--border)';this.style.boxShadow='none'"
+                >
+            </div>
+
+            <div class="mb-4">
+                <label for="password" style="font-size:0.88rem;font-weight:500;color:var(--text);display:block;margin-bottom:0.35rem;">
+                    <i class="bi bi-lock me-1" style="color:var(--accent);"></i> Mot de passe
+                </label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="••••••••"
+                    style="width:100%;border:1px solid var(--border);border-radius:var(--radius-btn);padding:0.6rem 0.85rem;font-size:0.9rem;color:var(--text);background:var(--bg);outline:none;font-family:inherit;transition:border-color 0.15s,box-shadow 0.15s;"
+                    onfocus="this.style.borderColor='var(--accent)';this.style.boxShadow='0 0 0 3px rgba(5,150,105,0.15)'"
+                    onblur="this.style.borderColor='var(--border)';this.style.boxShadow='none'"
+                >
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <button
+                type="submit"
+                style="width:100%;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-btn);padding:0.65rem;font-size:0.95rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.15s;"
+                onmouseover="this.style.background='var(--accent-hover)'"
+                onmouseout="this.style.background='var(--accent)'"
+            >
+                <i class="bi bi-box-arrow-in-right me-1"></i> Se connecter
+            </button>
+        </form>
+
+        <div style="text-align:center;margin-top:1.25rem;font-size:0.88rem;color:var(--text-muted);">
+            Pas encore de compte ?
+            <a href="{{ path('app_register') }}" style="color:var(--accent);font-weight:500;text-decoration:none;">S'inscrire</a>
+        </div>
+
     </div>
 </div>
 {% endblock %}

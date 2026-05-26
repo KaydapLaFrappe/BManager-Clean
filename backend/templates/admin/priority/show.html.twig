@@ -1,38 +1,41 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Détails de la priorité{% endblock %}
+{% block title %}Priorité — {{ priority.priorityName }}{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-info text-white">
-            <h1 class="h4 mb-0">Détails de la priorité</h1>
-        </div>
-        <div class="card-body">
-            <table class="table table-striped table-hover align-middle">
-                <tbody>
-                    <tr>
-                        <th scope="row">ID</th>
-                        <td>{{ priority.id }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Nom</th>
-                        <td>{{ priority.priorityName }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer d-flex justify-content-between">
-            <a href="{{ path('app_priority_index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour à la liste
-            </a>
-            <div>
-                <a href="{{ path('app_priority_edit', {'id': priority.id}) }}" class="btn btn-outline-primary me-2">
-                    <i class="bi bi-pencil"></i> Modifier
-                </a>
-                {{ include('priority/_delete_form.html.twig') }}
-            </div>
-        </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-flag me-2" style="color:var(--accent);"></i>{{ priority.priorityName }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_priority_edit', {'id': priority.id}) }}" class="btn-bm-outline">
+            <i class="bi bi-pencil"></i> Modifier
+        </a>
+        {{ include('admin/priority/_delete_form.html.twig') }}
+        <a href="{{ path('app_priority_index') }}" class="btn-bm-ghost">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
     </div>
+</div>
+
+<div class="bm-card" style="max-width:400px;">
+    <dl style="display:grid;grid-template-columns:140px 1fr;gap:0.75rem 1rem;margin:0;">
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">ID</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ priority.id }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Nom</dt>
+        <dd style="margin:0;font-size:0.9rem;font-weight:600;">{{ priority.priorityName }}</dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Couleur</dt>
+        <dd style="margin:0;font-size:0.9rem;">
+            {% if priority.couleur %}
+                <span style="display:inline-flex;align-items:center;gap:0.4rem;">
+                    <span style="width:16px;height:16px;border-radius:50%;background:{{ priority.couleur }};display:inline-block;"></span>
+                    {{ priority.couleur }}
+                </span>
+            {% else %}—{% endif %}
+        </dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Niveau</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ priority.niveau ?? '—' }}</dd>
+    </dl>
 </div>
 {% endblock %}

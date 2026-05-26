@@ -1,264 +1,271 @@
 {% extends 'base_front.html.twig' %}
 
-{% block title %}Liste des tâches{% endblock %}
+{% block title %}Mes tâches — BManager{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
 
-    <div class="page-header-modern">
-        <div class="header-content">
-            <div class="header-title-section">
-                <h1 class="modern-title">Liste des tâches</h1>
-                <p class="header-subtitle">Gérez vos projets efficacement</p>
-            </div>
+<style>
+    .filters-bar {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow);
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: flex-end;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 140px; }
+    .filter-group label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .filter-group input,
+    .filter-group select {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-btn);
+        padding: 0.45rem 0.75rem;
+        font-size: 0.88rem;
+        color: var(--text);
+        background: var(--bg);
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.15s;
+    }
+    .filter-group input:focus,
+    .filter-group select:focus { border-color: var(--accent); }
 
-            {# 🔒 Vérification stricte : l'utilisateur doit appartenir au projet #}
-            {% set canCreate = false %}
-            {% for t in tasks %}
-                {% if t.taskProject and t.taskProject.users.contains(app.user) %}
-                    {% set canCreate = true %}
-                {% endif %}
-            {% endfor %}
+    .proj-section { margin-bottom: 2rem; }
+    .proj-section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--border);
+    }
+    .proj-section-title i { color: var(--accent); }
 
-            {# 🔒 Construction sécurisée de la liste des projets #}
-            {% set projects = [] %}
-            {% for t in tasks %}
-                {% if t.getTaskProject() 
-                    and t.getTaskProject().users.contains(app.user)
-                    and t.getTaskProject() not in projects %}
-                    {% set projects = projects|merge([t.getTaskProject()]) %}
-                {% endif %}
-            {% endfor %}
+    .task-row {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .task-row:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(5,150,105,0.07); }
+    .task-row-title { font-size: 0.9rem; font-weight: 600; color: var(--text); flex: 1; min-width: 120px; }
+    .task-row-desc  { font-size: 0.78rem; color: var(--text-muted); display: block; font-weight: 400; }
+    .task-row-meta  { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .task-row-date  { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+    .task-row-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+</style>
 
-            {% if canCreate and projects|length > 0 %}
-                <a href="{{ path('front_tasks_new', { projectId: projects[0].id }) }}" class="btn-glass">
-                    <i class="bi bi-plus-circle"></i> Nouvelle tâche
-                </a>
-            {% endif %}
-        </div>
+<!-- Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title">
+            <i class="bi bi-check2-square me-2" style="color:var(--accent);"></i>
+            Mes tâches
+        </h1>
+        <p class="bm-page-subtitle">{{ tasks|length }} tâche{{ tasks|length > 1 ? 's' : '' }} au total</p>
     </div>
 
-    {# ----------------------------- #
-       FILTRES
-       ----------------------------- #}
-    <div class="filters-wrapper">
-        <div class="filters-header">
-            <i class="bi bi-funnel"></i>
-            <span>Filtrer les tâches</span>
-        </div>
-        
-        <div class="filters-grid">
-            <div class="filter-item">
-                <label class="filter-label">
-                    <i class="bi bi-search"></i> Recherche
-                </label>
-                <input id="search" class="form-control" placeholder="Rechercher une tâche...">
-            </div>
+    {# Construction de la liste de projets accessibles #}
+    {% set projects = [] %}
+    {% for t in tasks %}
+        {% if t.taskProject and t.taskProject.users.contains(app.user) and t.taskProject not in projects %}
+            {% set projects = projects|merge([t.taskProject]) %}
+        {% endif %}
+    {% endfor %}
 
-            <div class="filter-item">
-                <label class="filter-label">
-                    <i class="bi bi-check-circle"></i> Statut
-                </label>
-                <select id="status" class="form-select">
-                    <option value="">Tous les statuts</option>
-                    <option value="En cours">En cours</option>
-                    <option value="Terminee">Terminée</option>
-                    <option value="En retard">En retard</option>
-                    <option value="En attente">En attente</option>
-                </select>
-            </div>
-
-            <div class="filter-item">
-                <label class="filter-label">
-                    <i class="bi bi-exclamation-triangle"></i> Priorité
-                </label>
-                <select id="priority" class="form-select">
-                    <option value="">Toutes les priorités</option>
-                    <option value="Tres faible">Très faible</option>
-                    <option value="Faible">Faible</option>
-                    <option value="Modere">Modérée</option>
-                    <option value="Eleve">Élevée</option>
-                    <option value="Tres eleve">Très élevée</option>
-                </select>
-            </div>
-
-            <div class="filter-item">
-                <label class="filter-label">
-                    <i class="bi bi-folder"></i> Projet
-                </label>
-                <select id="project" class="form-select">
-                    <option value="">Tous les projets</option>
-                    {% for project in projects %}
-                        {% if project.users.contains(app.user) %}
-                            <option value="{{ project.projectName }}">{{ project.projectName }}</option>
-                        {% endif %}
-                    {% endfor %}
-                </select>
-            </div>
-        </div>
-
-        <div class="filters-actions">
-            <button id="reset-filters" class="btn-reset">
-                <i class="bi bi-arrow-counterclockwise"></i> Réinitialiser les filtres
-            </button>
-        </div>
-    </div>
-
-    {# ----------------------------- #
-       KANBAN
-       ----------------------------- #}
-    <div class="kanban-board-t">
-        {% for project in projects %}
-            {% if project.users.contains(app.user) %}
-            <div class="kanban-column-t">
-                <div class="kanban-title-t">
-                    <i class="bi bi-folder2-open"></i>
-                    {{ project.projectName }}
-                </div>
-
-                {% set tasksForProject = [] %}
-                {% for t in tasks %}
-                    {% if t.getTaskProject() 
-                        and t.getTaskProject().id == project.id
-                        and t.getTaskProject().users.contains(app.user) %}
-                        {% set tasksForProject = tasksForProject|merge([t]) %}
-                    {% endif %}
-                {% endfor %}
-
-                {% if tasksForProject is not empty %}
-                    {% for t in tasksForProject %}
-                        <div class="task-card">
-
-                            <div class="task-header">
-                                <div class="task-title-section">
-                                    <strong class="task-title">{{ t.getTaskTitle() }}</strong>
-                                    {% if t.getTaskDesc() %}
-                                        <small class="task-description">{{ t.getTaskDesc() }}</small>
-                                    {% endif %}
-                                </div>
-                                {% if t.getTaskDueDate() %}
-                                    <span class="task-date">
-                                        <i class="bi bi-calendar-event"></i>
-                                        {{ t.getTaskDueDate()|date('d F Y') }}
-                                    </span>
-                                {% endif %}
-                            </div>
-
-                            <div class="task-meta">
-
-                                {% if t.getTaskPriority() %}
-                                    {% set priorityName = t.getTaskPriority().getPriorityName() %}
-                                    {% set priorityMap = {
-                                        'Tres faible': 'tres-faible',
-                                        'Faible': 'faible',
-                                        'Modere': 'modere',
-                                        'Eleve': 'eleve',
-                                        'Tres eleve': 'tres-eleve'
-                                    } %}
-                                    {% set priorityClass = priorityMap[priorityName]|default('') %}
-                                    <span class="priority-badge {{ priorityClass ? 'priority-' ~ priorityClass : '' }}">
-                                        <i class="bi bi-flag-fill"></i>
-                                        {{ priorityName }}
-                                    </span>
-                                {% endif %}
-
-                                {% if t.getTaskStatus() %}
-                                    {% set statusName = t.getTaskStatus().getStatusName() %}
-                                    {% set statusMap = {
-                                        'En cours': 'en-cours',
-                                        'Terminee': 'termine',
-                                        'En retard': 'retard',
-                                        'En attente': 'en-attente'
-                                    } %}
-                                    {% set statusClass = statusMap[statusName]|default('') %}
-                                    <span class="status-badge {{ statusClass ? 'status-' ~ statusClass : '' }}">
-                                        <i class="bi bi-circle-fill status-icon"></i>
-                                        {{ statusName }}
-                                    </span>
-                                {% endif %}
-
-                                {% if t.getTaskCreatedAt() %}
-                                    <span class="meta-pill">
-                                        <i class="bi bi-plus-circle"></i>
-                                        {{ t.getTaskCreatedAt()|date('d F Y') }}
-                                    </span>
-                                {% endif %}
-                                {% if t.getTaskLastChange() %}
-                                    <span class="meta-pill">
-                                        <i class="bi bi-pencil"></i>
-                                        {{ t.getTaskLastChange()|date('d F Y') }}
-                                    </span>
-                                {% endif %}
-                            </div>
-
-                            <div class="task-actions">
-                                <a href="{{ path('front_tasks_show', {'id': t.id}) }}" class="btn-glass btn-small">
-                                    <i class="bi bi-eye"></i> Voir
-                                </a>
-
-                                {% if t.taskProject.users.contains(app.user) %}
-                                    <a href="{{ path('front_tasks_edit', {'id': t.id}) }}" class="btn-glass btn-small">
-                                        <i class="bi bi-pencil"></i> Modifier
-                                    </a>
-
-                                    {{ include('front/tasks/_delete_form.html.twig', { task: t, btn_class: 'btn-glass-red btn-small' }) }}
-                                {% endif %}
-                            </div>
-
-                        </div>
-                    {% endfor %}
-                {% endif %}
-            </div>
-            {% endif %}
-        {% endfor %}
-    </div>
+    {% if projects|length > 0 %}
+        <a href="{{ path('front_tasks_new', {projectId: projects[0].id}) }}" class="btn-bm-primary">
+            <i class="bi bi-plus-circle"></i> Nouvelle tâche
+        </a>
+    {% endif %}
 </div>
+
+<!-- Filtres -->
+<div class="filters-bar">
+    <div class="filter-group">
+        <label><i class="bi bi-search me-1"></i> Recherche</label>
+        <input id="filter-search" type="text" placeholder="Titre ou description…">
+    </div>
+    <div class="filter-group">
+        <label><i class="bi bi-circle-half me-1"></i> Statut</label>
+        <select id="filter-status">
+            <option value="">Tous</option>
+            <option value="En cours">En cours</option>
+            <option value="Terminee">Terminée</option>
+            <option value="En retard">En retard</option>
+            <option value="En attente">En attente</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label><i class="bi bi-flag me-1"></i> Priorité</label>
+        <select id="filter-priority">
+            <option value="">Toutes</option>
+            <option value="Tres faible">Très faible</option>
+            <option value="Faible">Faible</option>
+            <option value="Modere">Modérée</option>
+            <option value="Eleve">Élevée</option>
+            <option value="Tres eleve">Très élevée</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label><i class="bi bi-folder me-1"></i> Projet</label>
+        <select id="filter-project">
+            <option value="">Tous</option>
+            {% for p in projects %}
+            <option value="{{ p.projectName }}">{{ p.projectName }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button id="filter-reset" class="btn-bm-ghost" style="align-self:flex-end;">
+        <i class="bi bi-arrow-counterclockwise"></i> Réinitialiser
+    </button>
+</div>
+
+<!-- Tâches par projet -->
+{% if tasks is empty %}
+<div class="bm-card text-center py-5">
+    <i class="bi bi-inbox" style="font-size:3rem;color:var(--border);display:block;margin-bottom:1rem;"></i>
+    <p style="color:var(--text-muted);">Aucune tâche pour le moment.</p>
+</div>
+{% else %}
+
+{% for project in projects %}
+{% if project.users.contains(app.user) %}
+<div class="proj-section" data-project-name="{{ project.projectName }}">
+    <div class="proj-section-title">
+        <i class="bi bi-folder2-open"></i>
+        {{ project.projectName }}
+        <a href="{{ path('front_project_show', {id: project.id}) }}" style="font-size:0.78rem;color:var(--accent);text-decoration:none;font-weight:400;">
+            <i class="bi bi-box-arrow-up-right"></i> Voir le projet
+        </a>
+    </div>
+
+    {% set projectTasks = [] %}
+    {% for t in tasks %}
+        {% if t.taskProject and t.taskProject.id == project.id and t.taskProject.users.contains(app.user) %}
+            {% set projectTasks = projectTasks|merge([t]) %}
+        {% endif %}
+    {% endfor %}
+
+    {% for t in projectTasks %}
+    <div class="task-row"
+         data-title="{{ t.taskTitle|lower }}"
+         data-desc="{{ t.taskDesc|default('')|lower }}"
+         data-status="{{ t.taskStatus ? t.taskStatus.statusName : '' }}"
+         data-priority="{{ t.taskPriority ? t.taskPriority.priorityName : '' }}"
+         data-project="{{ project.projectName }}">
+
+        <!-- Titre + desc -->
+        <div class="task-row-title">
+            {{ t.taskTitle }}
+            {% if t.taskDesc %}
+            <span class="task-row-desc">{{ t.taskDesc|slice(0, 80) }}{{ t.taskDesc|length > 80 ? '…' : '' }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Badges -->
+        <div class="task-row-meta">
+            {% if t.taskStatus %}
+                {% set sn = t.taskStatus.statusName %}
+                {% set sc = sn == 'En cours' ? 'en-cours' : (sn == 'Terminee' or sn == 'Terminée' ? 'terminee' : (sn == 'En retard' ? 'en-retard' : 'en-attente')) %}
+                <span class="badge-status badge-{{ sc }}">
+                    <i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> {{ sn }}
+                </span>
+            {% endif %}
+            {% if t.taskPriority %}
+                {% set pn = t.taskPriority.priorityName %}
+                {% set pc = pn == 'Tres faible' ? 'tres-faible' : (pn == 'Faible' ? 'faible' : (pn == 'Modere' ? 'modere' : (pn == 'Eleve' ? 'eleve' : 'tres-eleve'))) %}
+                <span class="badge-prio badge-prio-{{ pc }}">
+                    <i class="bi bi-flag-fill"></i> {{ pn }}
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- Date -->
+        {% if t.taskDueDate %}
+        <div class="task-row-date">
+            <i class="bi bi-calendar-event"></i>
+            {{ t.taskDueDate|date('d/m/Y') }}
+        </div>
+        {% endif %}
+
+        <!-- Assignés -->
+        <div style="display:flex;flex-shrink:0;">
+            {% for u in t.users %}
+            <div class="bm-avatar-sm" title="{{ u.name }}">{{ u.name|slice(0,1)|upper }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Actions -->
+        <div class="task-row-actions">
+            <a href="{{ path('front_tasks_show', {id: t.id}) }}" class="btn-bm-outline" style="padding:0.3rem 0.6rem;font-size:0.8rem;">
+                <i class="bi bi-eye"></i>
+            </a>
+            {% if t.taskProject.users.contains(app.user) %}
+            <a href="{{ path('front_tasks_edit', {id: t.id}) }}" class="btn-bm-ghost" style="padding:0.3rem 0.6rem;font-size:0.8rem;">
+                <i class="bi bi-pencil"></i>
+            </a>
+            {{ include('front/tasks/_delete_form.html.twig', {task: t, btn_class: ''}) }}
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+
+{% endif %}
 
 <script>
 function applyFilters() {
-    const search = document.getElementById('search').value.toLowerCase();
-    const status = document.getElementById('status').value;
-    const project = document.getElementById('project').value;
-    const priority = document.getElementById('priority').value;
+    const search   = document.getElementById('filter-search').value.toLowerCase();
+    const status   = document.getElementById('filter-status').value;
+    const priority = document.getElementById('filter-priority').value;
+    const project  = document.getElementById('filter-project').value;
 
-    document.querySelectorAll('.kanban-column-t').forEach(column => {
-        const columnTitle = column.querySelector('.kanban-title-t').textContent.trim();
-        let visibleTasks = 0;
+    document.querySelectorAll('.proj-section').forEach(section => {
+        const projName = section.dataset.projectName;
+        let visible = 0;
 
-        column.querySelectorAll('.task-card').forEach(card => {
-            const title = card.querySelector('.task-title').textContent.toLowerCase();
-            const desc = (card.querySelector('.task-description')?.textContent || "").toLowerCase();
-            const cardStatus = card.querySelector('.status-badge').textContent.trim();
-            const cardPriority = card.querySelector('.priority-badge').textContent.trim();
+        section.querySelectorAll('.task-row').forEach(row => {
+            const matchSearch   = !search   || row.dataset.title.includes(search) || row.dataset.desc.includes(search);
+            const matchStatus   = !status   || row.dataset.status === status;
+            const matchPriority = !priority || row.dataset.priority === priority;
+            const matchProject  = !project  || projName === project;
 
-            const matchSearch = !search || title.includes(search) || desc.includes(search);
-            const matchStatus = !status || cardStatus === status;
-            const matchProject = !project || columnTitle === project;
-            const matchPriority = !priority || cardPriority === priority;
-
-            const isVisible = matchSearch && matchStatus && matchProject && matchPriority;
-
-            card.style.display = isVisible ? "block" : "none";
-            if (isVisible) visibleTasks++;
+            const show = matchSearch && matchStatus && matchPriority && matchProject;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
         });
 
-        column.style.display = visibleTasks > 0 ? "block" : "none";
+        section.style.display = (!project || projName === project) ? '' : 'none';
     });
 }
 
-["search", "status", "project", "priority"].forEach(id => {
-    document.getElementById(id).addEventListener(id === "search" ? "input" : "change", applyFilters);
-});
-
-document.getElementById("reset-filters").addEventListener("click", () => {
-    document.getElementById("search").value = "";
-    document.getElementById("status").value = "";
-    document.getElementById("project").value = "";
-    document.getElementById("priority").value = "";
+document.getElementById('filter-search').addEventListener('input', applyFilters);
+document.getElementById('filter-status').addEventListener('change', applyFilters);
+document.getElementById('filter-priority').addEventListener('change', applyFilters);
+document.getElementById('filter-project').addEventListener('change', applyFilters);
+document.getElementById('filter-reset').addEventListener('click', function () {
+    document.getElementById('filter-search').value = '';
+    document.getElementById('filter-status').value = '';
+    document.getElementById('filter-priority').value = '';
+    document.getElementById('filter-project').value = '';
     applyFilters();
 });
-
-window.addEventListener("DOMContentLoaded", applyFilters);
 </script>
 
 {% endblock %}

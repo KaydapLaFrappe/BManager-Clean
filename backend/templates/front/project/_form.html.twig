@@ -1,12 +1,200 @@
-{{ form_start(form, {'attr': {'class': 'project-form needs-validation'}}) }}
-    <div class="mb-3">
-        {{ form_widget(form, {
-            'attr': {
-                'class': 'form-input'
-            }
+<style>
+.bm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+.bm-field-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.bm-input-wrap {
+    position: relative;
+}
+.bm-input-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+.bm-input-wrap input,
+.bm-input-wrap textarea {
+    width: 100%;
+    padding: 0.65rem 0.9rem 0.65rem 2.4rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.92rem;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+}
+.bm-input-wrap textarea {
+    resize: vertical;
+    min-height: 90px;
+    padding-top: 0.65rem;
+}
+.bm-input-wrap input:focus,
+.bm-input-wrap textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(5,150,105,0.12);
+}
+.bm-section-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.5rem 0 1rem;
+}
+.bm-section-divider span {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.bm-section-divider::before,
+.bm-section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+.member-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.5rem;
+}
+.member-card {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.8rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+}
+.member-card:hover {
+    border-color: var(--accent);
+    background: var(--accent-light, #f0fdf4);
+}
+.member-card input[type="checkbox"] {
+    display: none;
+}
+.member-card.checked {
+    border-color: var(--accent);
+    background: var(--accent-light, #f0fdf4);
+}
+.member-card .mc-check {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.15s, background 0.15s;
+    font-size: 0.7rem;
+    color: transparent;
+}
+.member-card.checked .mc-check {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+.member-card .mc-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.member-card .mc-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+</style>
+
+{{ form_start(form, {'attr': {'novalidate': 'novalidate', 'id': 'project-form'}}) }}
+
+<!-- Nom du projet -->
+<div class="bm-field mb-3">
+    <label class="bm-field-label" for="{{ form.project_name.vars.id }}">
+        <i class="bi bi-folder me-1"></i> Nom du projet
+    </label>
+    <div class="bm-input-wrap">
+        <i class="bi bi-type bm-input-icon"></i>
+        {{ form_widget(form.project_name, {
+            'attr': {'class': '', 'placeholder': 'Ex : Refonte site web…'}
         }) }}
     </div>
-    <button class="btn btn-sm btn-glass-project">
+    {{ form_errors(form.project_name) }}
+</div>
+
+<!-- Description -->
+<div class="bm-field mb-1">
+    <label class="bm-field-label" for="{{ form.project_desc.vars.id }}">
+        <i class="bi bi-text-paragraph me-1"></i> Description
+    </label>
+    <div class="bm-input-wrap">
+        <i class="bi bi-card-text bm-input-icon" style="top:1rem;transform:none;"></i>
+        {{ form_widget(form.project_desc, {
+            'attr': {'class': '', 'placeholder': 'Décrivez brièvement le projet…', 'rows': 3}
+        }) }}
+    </div>
+    {{ form_errors(form.project_desc) }}
+</div>
+
+<!-- Membres -->
+<div class="bm-section-divider"><span><i class="bi bi-people me-1"></i>Membres</span></div>
+
+<div class="member-grid" id="member-grid">
+{% for child in form.users %}
+    {% set isChecked = child.vars.checked %}
+    {% set userName = child.vars.label %}
+    <label class="member-card {{ isChecked ? 'checked' : '' }}" for="{{ child.vars.id }}">
+        {{ form_widget(child) }}
+        <span class="mc-check"><i class="bi bi-check2"></i></span>
+        <span class="mc-avatar">{{ userName|slice(0,1)|upper }}</span>
+        <span class="mc-name">{{ userName }}</span>
+    </label>
+{% endfor %}
+</div>
+{{ form_errors(form.users) }}
+
+<div class="d-flex gap-2 mt-4">
+    <button type="submit" class="btn-bm-primary">
         <i class="bi bi-check-circle"></i> {{ button_label|default('Enregistrer') }}
     </button>
+</div>
+
 {{ form_end(form) }}
+
+<script>
+document.querySelectorAll('#member-grid .member-card').forEach(card => {
+    const cb = card.querySelector('input[type="checkbox"]');
+    cb.addEventListener('change', () => {
+        card.classList.toggle('checked', cb.checked);
+    });
+});
+</script>

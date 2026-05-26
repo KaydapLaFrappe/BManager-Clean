@@ -1,36 +1,223 @@
-{% if task is defined %}
-    {% if task.taskProject.users.contains(app.user) %}
-        {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
-            <div class="mb-3">
-                {{ form_widget(form, {
-                    'attr': {
-                        'class': 'form-control'
-                    }
-                }) }}
+<style>
+.tf-field { display: flex; flex-direction: column; gap: 0.35rem; }
+.tf-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+.tf-wrap { position: relative; }
+.tf-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    pointer-events: none;
+    z-index: 1;
+}
+.tf-wrap input[type="text"],
+.tf-wrap input[type="date"],
+.tf-wrap textarea,
+.tf-wrap select {
+    width: 100%;
+    padding: 0.65rem 0.9rem 0.65rem 2.4rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    appearance: none;
+}
+.tf-wrap textarea {
+    resize: vertical;
+    min-height: 90px;
+    padding-top: 0.65rem;
+}
+.tf-wrap input:focus,
+.tf-wrap textarea:focus,
+.tf-wrap select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(5,150,105,0.12);
+}
+.tf-select-arrow {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    font-size: 0.82rem;
+}
+.tf-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.4rem 0 0.9rem;
+}
+.tf-divider span {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.tf-divider::before,
+.tf-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+.assign-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.5rem;
+}
+.assign-card {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+}
+.assign-card:hover { border-color: var(--accent); background: var(--accent-light, #f0fdf4); }
+.assign-card input[type="checkbox"] { display: none; }
+.assign-card.checked { border-color: var(--accent); background: var(--accent-light, #f0fdf4); }
+.ac-check {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    color: transparent;
+    transition: border-color 0.15s, background 0.15s;
+}
+.assign-card.checked .ac-check { border-color: var(--accent); background: var(--accent); color: #fff; }
+.ac-avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.ac-name { font-size: 0.84rem; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+
+{{ form_start(form, {'attr': {'novalidate': 'novalidate', 'id': 'task-form'}}) }}
+
+<!-- Titre -->
+<div class="tf-field mb-3">
+    <label class="tf-label" for="{{ form.task_title.vars.id }}">
+        <i class="bi bi-pencil me-1"></i> Titre
+    </label>
+    <div class="tf-wrap">
+        <i class="bi bi-pencil tf-icon"></i>
+        {{ form_widget(form.task_title, {'attr': {'class': '', 'placeholder': 'Ex : Créer la maquette…'}}) }}
+    </div>
+    {{ form_errors(form.task_title) }}
+</div>
+
+<!-- Description -->
+<div class="tf-field mb-1">
+    <label class="tf-label" for="{{ form.task_desc.vars.id }}">
+        <i class="bi bi-card-text me-1"></i> Description
+    </label>
+    <div class="tf-wrap">
+        <i class="bi bi-card-text tf-icon" style="top:1rem;transform:none;"></i>
+        {{ form_widget(form.task_desc, {'attr': {'class': '', 'placeholder': 'Décrivez la tâche en détail…', 'rows': 3}}) }}
+    </div>
+    {{ form_errors(form.task_desc) }}
+</div>
+
+<!-- Ligne : date | priorité | statut -->
+<div class="row g-3 mt-0 mb-1">
+    <div class="col-12 col-sm-4">
+        <div class="tf-field">
+            <label class="tf-label" for="{{ form.task_dueDate.vars.id }}">
+                <i class="bi bi-calendar-event me-1"></i> Échéance
+            </label>
+            <div class="tf-wrap">
+                <i class="bi bi-calendar-event tf-icon"></i>
+                {{ form_widget(form.task_dueDate, {'attr': {'class': ''}}) }}
             </div>
-            <button type="submit" class="btn-glass">
-                <i class="bi bi-check-circle"></i> {{ button_label|default('Enregistrer') }}
-            </button>
-        {{ form_end(form) }}
-    {% else %}
-        <div class="alert alert-danger mt-3">Accès refusé.</div>
-    {% endif %}
+            {{ form_errors(form.task_dueDate) }}
+        </div>
+    </div>
+    <div class="col-12 col-sm-4">
+        <div class="tf-field">
+            <label class="tf-label" for="{{ form.task_priority.vars.id }}">
+                <i class="bi bi-flag me-1"></i> Priorité
+            </label>
+            <div class="tf-wrap">
+                <i class="bi bi-flag tf-icon"></i>
+                {{ form_widget(form.task_priority, {'attr': {'class': ''}}) }}
+                <i class="bi bi-chevron-down tf-select-arrow"></i>
+            </div>
+            {{ form_errors(form.task_priority) }}
+        </div>
+    </div>
+    <div class="col-12 col-sm-4">
+        <div class="tf-field">
+            <label class="tf-label" for="{{ form.task_status.vars.id }}">
+                <i class="bi bi-circle-half me-1"></i> Statut
+            </label>
+            <div class="tf-wrap">
+                <i class="bi bi-circle-half tf-icon"></i>
+                {{ form_widget(form.task_status, {'attr': {'class': ''}}) }}
+                <i class="bi bi-chevron-down tf-select-arrow"></i>
+            </div>
+            {{ form_errors(form.task_status) }}
+        </div>
+    </div>
+</div>
+
+<!-- Assigner à -->
+<div class="tf-divider"><span><i class="bi bi-person-check me-1"></i> Assigner à</span></div>
+
+{% if form.users is not empty %}
+<div class="assign-grid" id="assign-grid">
+    {% for child in form.users %}
+        {% set isChecked = child.vars.checked %}
+        {% set memberName = child.vars.label %}
+        <label class="assign-card {{ isChecked ? 'checked' : '' }}" for="{{ child.vars.id }}">
+            {{ form_widget(child) }}
+            <span class="ac-check"><i class="bi bi-check2"></i></span>
+            <span class="ac-avatar">{{ memberName|slice(0,1)|upper }}</span>
+            <span class="ac-name">{{ memberName }}</span>
+        </label>
+    {% endfor %}
+</div>
 {% else %}
-    {# Cas création : on vérifie l'accès via project #}
-    {% if project.users.contains(app.user) %}
-        {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
-            <div class="mb-3">
-                {{ form_widget(form, {
-                    'attr': {
-                        'class': 'form-control'
-                    }
-                }) }}
-            </div>
-            <button type="submit" class="btn-glass">
-                <i class="bi bi-check-circle"></i> {{ button_label|default('Enregistrer') }}
-            </button>
-        {{ form_end(form) }}
-    {% else %}
-        <div class="alert alert-danger mt-3">Accès refusé.</div>
-    {% endif %}
+    <p style="color:var(--text-muted);font-size:0.87rem;">Aucun membre disponible.</p>
 {% endif %}
+{{ form_errors(form.users) }}
+
+<div class="d-flex gap-2 mt-4">
+    <button type="submit" class="btn-bm-primary">
+        <i class="bi bi-check-circle"></i> {{ button_label|default('Enregistrer') }}
+    </button>
+</div>
+
+{{ form_end(form) }}
+
+<script>
+document.querySelectorAll('#assign-grid .assign-card').forEach(card => {
+    const cb = card.querySelector('input[type="checkbox"]');
+    cb.addEventListener('change', () => card.classList.toggle('checked', cb.checked));
+});
+</script>

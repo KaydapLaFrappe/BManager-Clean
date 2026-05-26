@@ -1,8 +1,8 @@
-<form method="post" action="{{ path('admin_tasks_delete', {'id': task.id}) }}" 
-      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?');" 
+<form method="post" action="{{ path('admin_tasks_delete', {'id': task.id}) }}"
+      onsubmit="return confirm('Supprimer cette tâche ? Cette action est irréversible.');"
       class="d-inline">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ task.id) }}">
-    <button class="btn btn-danger btn-sm">
-        <i class="bi bi-trash"></i> Supprimer
+    <button type="submit" class="btn-bm-danger" style="padding:0.3rem 0.65rem;font-size:0.8rem;">
+        <i class="bi bi-trash"></i>
     </button>
 </form>

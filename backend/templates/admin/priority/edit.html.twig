@@ -1,22 +1,22 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Modifier la priorité{% endblock %}
+{% block title %}Modifier la priorité — Admin{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-warning text-dark">
-            <h1 class="h4 mb-0">Modifier la priorité</h1>
-        </div>
-        <div class="card-body">
-            {{ include('priority/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
-        </div>
-        <div class="card-footer d-flex justify-content-between">
-            <a href="{{ path('app_priority_index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour à la liste
-            </a>
-            {{ include('priority/_delete_form.html.twig') }}
-        </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title"><i class="bi bi-flag me-2" style="color:var(--accent);"></i>Modifier la priorité</h1>
+        <p style="margin:0.25rem 0 0;color:var(--text-muted);font-size:0.9rem;">{{ priority.priorityName }}</p>
     </div>
+    <div class="d-flex gap-2">
+        {{ include('admin/priority/_delete_form.html.twig') }}
+        <a href="{{ path('app_priority_index') }}" class="btn-bm-ghost">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="bm-card" style="max-width:500px;">
+    {{ include('admin/priority/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
 </div>
 {% endblock %}

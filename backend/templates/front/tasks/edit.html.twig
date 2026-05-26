@@ -1,82 +1,77 @@
 {% extends 'base_front.html.twig' %}
 
-{% block title %}Modifier la tâche{% endblock %}
+{% block title %}Modifier {{ task.taskTitle }} — BManager{% endblock %}
 
 {% block body %}
 
 {% if task.taskProject.users.contains(app.user) %}
 
-<div class="container mt-5">
-    <div class="task-card shadow-sm">
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title">
+            <i class="bi bi-pencil-square me-2" style="color:var(--accent);"></i>
+            Modifier la tâche
+        </h1>
+        <p class="bm-page-subtitle">{{ task.taskTitle }}</p>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="{{ path('front_tasks_show', {id: task.id}) }}" class="btn-bm-ghost">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+        {{ include('front/tasks/_delete_form.html.twig', {task: task, btn_class: ''}) }}
+    </div>
+</div>
 
-        <div class="task-header d-flex justify-content-between align-items-start mb-3">
-            <div>
-                <h1 class="h4 mb-1">Modifier : {{ task.getTaskTitle() }}</h1>
-
-                {% if task.getTaskProject() %}
-                    <div class="task-actions mt-3">
-                        <a href="{{ path('front_project_show', {'id': task.getTaskProject().id}) }}" class="btn-glass">
-                            <i class="bi bi-eye"></i> Voir le projet : {{ task.getTaskProject().projectName }}
-                        </a>
-                    </div>
-                {% endif %}
-            </div>
-
-            {% if task.getTaskDueDate() %}
-                <span class="task-date">{{ task.getTaskDueDate()|date('d F Y') }}</span>
-            {% endif %}
-        </div>
-
-        <div class="task-actions d-flex justify-content-between mt-4">
-
-            {% if task.taskProject.users.contains(app.user) %}
-                <a href="{{ path('front_tasks_by_project', { id: task.taskProject.id }) }}" class="btn-glass">
-                    <i class="bi bi-arrow-left"></i> Retour à la liste
+<div class="row g-3">
+    <!-- Formulaire -->
+    <div class="col-12 col-lg-7">
+        <div class="bm-card">
+            {% if task.taskProject %}
+            <div style="margin-bottom:1rem;">
+                <a href="{{ path('front_project_show', {id: task.taskProject.id}) }}"
+                   style="font-size:0.85rem;color:var(--accent);text-decoration:none;">
+                    <i class="bi bi-folder2-open me-1"></i>
+                    {{ task.taskProject.projectName }}
                 </a>
+            </div>
             {% endif %}
 
-            <div class="d-flex gap-2">
-                {% if task.taskProject.users.contains(app.user) %}
-                    {{ include('front/tasks/_delete_form.html.twig', { task: task }) }}
-                {% endif %}
+            {{ include('front/tasks/_form.html.twig', {'button_label': 'Enregistrer les modifications'}) }}
+        </div>
+    </div>
+
+    <!-- Historique -->
+    <div class="col-12 col-lg-5">
+        <div class="bm-card">
+            <div style="font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.85rem;">
+                <i class="bi bi-clock-history me-1"></i> Historique
             </div>
-        </div>
 
-        <div class="task-form mt-4">
-            {{ form_start(form) }}
-                {{ form_widget(form) }}
-
-                <button class="btn-glass mt-3">
-                    <i class="bi bi-check2"></i> Enregistrer les modifications
-                </button>
-            {{ form_end(form) }}
-        </div>
-
-    </div>
-
-    <div class="task-card shadow-sm mt-4">
-        <h3 class="h5 mb-3">🕒 Historique des modifications</h3>
-
-        <ul class="history-list">
-            {% for entry in task.history %}
-                <li>
-                    <strong>{{ entry.thUpdatedAt|date('d/m/Y H:i') }}</strong> — 
-                    {{ entry.thChangelog }}
-                    {% if entry.author %}
-                        <em>(par {{ entry.author.name }})</em>
-                    {% endif %}
-                </li>
+            {% if task.history is not empty %}
+                {% for entry in task.history %}
+                <div style="display:flex;gap:0.6rem;padding:0.55rem 0;border-bottom:1px solid var(--border);">
+                    <div class="bm-avatar" style="width:26px;height:26px;font-size:0.68rem;background:#6b7280;flex-shrink:0;">
+                        {{ entry.author ? entry.author.name|slice(0,1)|upper : '?' }}
+                    </div>
+                    <div>
+                        <div style="font-size:0.83rem;color:var(--text);">{{ entry.thChangelog }}</div>
+                        <div style="font-size:0.74rem;color:var(--text-muted);margin-top:0.1rem;">
+                            {% if entry.author %}<strong>{{ entry.author.name }}</strong> — {% endif %}
+                            {{ entry.thUpdatedAt|date('d/m/Y H:i') }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
             {% else %}
-                <p class="text-muted">Aucune modification enregistrée.</p>
-            {% endfor %}
-        </ul>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin:0;">Aucune modification enregistrée.</p>
+            {% endif %}
+        </div>
     </div>
-
 </div>
 
 {% else %}
-<div class="alert alert-danger mt-5">
-    Accès refusé.
+<div class="bm-alert-danger">
+    <i class="bi bi-shield-x me-2"></i> Accès refusé. Vous n'êtes pas membre de ce projet.
 </div>
 {% endif %}
 

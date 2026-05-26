@@ -1,42 +1,43 @@
-<!DOCTYPE html>
+{% extends 'base_front.html.twig' %}
 
-<title>Notification</title>
+{% block title %}Notification — BManager{% endblock %}
 
 {% block body %}
-    <h1>Notification</h1>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ notification.id }}</td>
-            </tr>
-            <tr>
-                <th>Type</th>
-                <td>{{ notification.type }}</td>
-            </tr>
-            <tr>
-                <th>Message</th>
-                <td>{{ notification.message }}</td>
-            </tr>
-            <tr>
-                <th>Link</th>
-                <td>{{ notification.link }}</td>
-            </tr>
-            <tr>
-                <th>IsRead</th>
-                <td>{{ notification.isRead ? 'Yes' : 'No' }}</td>
-            </tr>
-            <tr>
-                <th>CreateAt</th>
-                <td>{{ notification.createAt ? notification.createAt|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-        </tbody>
-    </table>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-bell me-2" style="color:var(--accent);"></i>Notification</h1>
+    <a href="{{ path('app_notification_index') }}" class="btn-bm-ghost">
+        <i class="bi bi-arrow-left"></i> Retour
+    </a>
+</div>
 
-    <a href="{{ path('app_notification_index') }}">back to list</a>
+<div class="bm-card" style="max-width:640px;">
+    <dl style="display:grid;grid-template-columns:140px 1fr;gap:0.75rem 1rem;margin:0;">
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Type</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ notification.type ?: '—' }}</dd>
 
-    <a href="{{ path('app_notification_edit', {'id': notification.id}) }}">edit</a>
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Message</dt>
+        <dd style="margin:0;font-size:0.9rem;font-weight:500;">{{ notification.message }}</dd>
 
-    {{ include('notification/_delete_form.html.twig') }}
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Lien</dt>
+        <dd style="margin:0;font-size:0.9rem;">
+            {% if notification.link %}
+                <a href="{{ notification.link }}" style="color:var(--accent);">{{ notification.link }}</a>
+            {% else %}—{% endif %}
+        </dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Lu</dt>
+        <dd style="margin:0;">
+            {% if notification.isRead %}
+                <i class="bi bi-check-circle-fill" style="color:var(--accent);"></i> Oui
+            {% else %}
+                <i class="bi bi-circle" style="color:var(--text-muted);"></i> Non
+            {% endif %}
+        </dd>
+
+        <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Reçu le</dt>
+        <dd style="margin:0;font-size:0.9rem;">{{ notification.createdAt ? notification.createdAt|date('d/m/Y H:i') : '—' }}</dd>
+    </dl>
+</div>
+
 {% endblock %}

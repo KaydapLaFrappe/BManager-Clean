@@ -1,37 +1,57 @@
 {% extends 'base_admin.html.twig' %}
 
-{% block title %}Détails du rôle{% endblock %}
+{% block title %}Rôle — {{ role.roleNom }}{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-info text-white">
-            <h1 class="h4 mb-0">Détails du rôle</h1>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="bm-page-title"><i class="bi bi-shield me-2" style="color:var(--accent);"></i>{{ role.roleNom }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_role_edit', {'id': role.id}) }}" class="btn-bm-outline">
+            <i class="bi bi-pencil"></i> Modifier
+        </a>
+        {{ include('admin/role/_delete_form.html.twig') }}
+        <a href="{{ path('app_role_index') }}" class="btn-bm-ghost">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="bm-card">
+            <dl style="display:grid;grid-template-columns:100px 1fr;gap:0.75rem 1rem;margin:0;">
+                <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">ID</dt>
+                <dd style="margin:0;font-size:0.9rem;">{{ role.id }}</dd>
+
+                <dt style="font-size:0.85rem;color:var(--text-muted);font-weight:500;">Nom</dt>
+                <dd style="margin:0;">
+                    <span style="background:#f0fdf4;border:1px solid #d1fae5;padding:0.25rem 0.7rem;border-radius:50px;font-size:0.82rem;font-weight:600;color:#059669;font-family:monospace;">
+                        {{ role.roleNom }}
+                    </span>
+                </dd>
+            </dl>
         </div>
-        <div class="card-body">
-            <table class="table table-striped table-hover align-middle">
-                <tbody>
-                    <tr>
-                        <th scope="row">ID</th>
-                        <td>{{ role.id }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Nom</th>
-                        <td>{{ role.roleName }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer d-flex justify-content-between">
-            <a href="{{ path('app_role_index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour à la liste
-            </a>
-            <div>
-                <a href="{{ path('app_role_edit', {'id': role.id}) }}" class="btn btn-outline-primary me-2">
-                    <i class="bi bi-pencil"></i> Modifier
-                </a>
-                {{ include('role/_delete_form.html.twig') }}
-            </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="bm-card">
+            <h2 style="font-size:1rem;font-weight:600;margin-bottom:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">
+                Utilisateurs <span style="color:var(--accent);">({{ role.users|length }})</span>
+            </h2>
+            {% if role.users is not empty %}
+                <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.4rem;">
+                    {% for user in role.users %}
+                        <li style="display:flex;align-items:center;gap:0.6rem;font-size:0.88rem;">
+                            <div style="width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:0.72rem;display:flex;align-items:center;justify-content:center;">
+                                {{ user.name|slice(0,1)|upper }}
+                            </div>
+                            {{ user.name }} — <span style="color:var(--text-muted);">{{ user.email }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">Aucun utilisateur pour ce rôle</p>
+            {% endif %}
         </div>
     </div>
 </div>

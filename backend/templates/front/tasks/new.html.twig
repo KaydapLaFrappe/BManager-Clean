@@ -1,49 +1,35 @@
 {% extends 'base_front.html.twig' %}
 
-{% block title %}Nouvelle tâche{% endblock %}
+{% block title %}Nouvelle tâche — BManager{% endblock %}
 
 {% block body %}
 
 {% if project.users.contains(app.user) %}
 
-<div class="container mt-5">
-
-    <!-- Header avec titre et actions -->
-    <div class="d-flex align-items-center justify-content-between mb-4">
-        <div>
-            <h1 class="h4 m-0 page-title">
-                <i class="fa-solid fa-tasks me-2"></i>
-                Nouvelle tâche
-            </h1>
-            <p class="header-subtitle">Projet : {{ project.projectName }}</p>
-        </div>
-
-        <a href="{{ path('front_project_show', {'id': project.id}) }}" class="btn btn-sm btn-glass-project">
-            <i class="fa-solid fa-arrow-left"></i> Retour
-        </a>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="bm-page-title">
+            <i class="bi bi-plus-square me-2" style="color:var(--accent);"></i>
+            Nouvelle tâche
+        </h1>
+        <p class="bm-page-subtitle">
+            Projet :
+            <a href="{{ path('front_project_show', {id: project.id}) }}"
+               style="color:var(--accent);text-decoration:none;">{{ project.projectName }}</a>
+        </p>
     </div>
+    <a href="{{ path('front_project_show', {id: project.id}) }}" class="btn-bm-ghost">
+        <i class="bi bi-arrow-left"></i> Retour au projet
+    </a>
+</div>
 
-    <!-- Carte formulaire -->
-    <div class="task-card-form">
-        <div class="task-card-header">
-            <h5 class="task-card-title">
-                <i class="fa-solid fa-file-pen me-2"></i>
-                Informations de la tâche
-            </h5>
-        </div>
-
-        <div class="task-card-body">
-            <div class="task-form">
-                {{ include('front/tasks/_form.html.twig') }}
-            </div>
-        </div>
-    </div>
-
+<div class="bm-card" style="max-width:640px;">
+    {{ include('front/tasks/_form.html.twig', {'button_label': 'Créer la tâche'}) }}
 </div>
 
 {% else %}
-<div class="alert alert-danger mt-5">
-    Accès refusé.
+<div class="bm-alert-danger">
+    <i class="bi bi-shield-x me-2"></i> Accès refusé. Vous n'êtes pas membre de ce projet.
 </div>
 {% endif %}
 
